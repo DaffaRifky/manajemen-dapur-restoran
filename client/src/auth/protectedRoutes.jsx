@@ -5,7 +5,7 @@ import { Navigate, useLocation, Outlet } from "react-router";
 export default function ProtectedRoutes(){
     const authed = "authed"
     const unauthed = "unauthed"
-    const [status, setStatus] = useState("unauthenticated")
+    const [status, setStatus] = useState("loading")
     const location = useLocation()
 
     useEffect(() => {

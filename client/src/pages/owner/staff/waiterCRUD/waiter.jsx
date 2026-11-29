@@ -1,4 +1,4 @@
-import Modal from "../../../../components/modal"
+import { Modal } from "../../../../components/cards"
 import Table from "../../../../components/table"
 import StaffCRUD from "../../../../form/staffCRUD"
 

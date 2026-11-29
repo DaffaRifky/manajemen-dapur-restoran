@@ -1,7 +1,4 @@
-import { Role } from "../../../server/generated/prisma/enums"
 import { InputField, SubmitFormButton } from "./FormField"
-import Modal from "../components/modal"
-
 
 export default function StaffCRUD(){
     return(

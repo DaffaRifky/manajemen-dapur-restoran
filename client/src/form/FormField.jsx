@@ -8,8 +8,7 @@ export function InputField(props){
             type={props.type}
             id={props.label}
             placeholder={props.placeholder}
-            required={props.required}
-            minLength={props.minLength}
+            required
             value={props.value}
             onChange={props.onChange}
             className={`border border-black rounded-lg px-4 py-2 w-full bg-white mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-[#9e6d3b]/40 focus:border-[#9e6d3b] transition-all`}
@@ -44,5 +43,24 @@ export function CheckboxField(props){
 export function SubmitFormButton(props){
     return(
         <button className={`p-2 rounded-xl mt-4 bg-blue-500 hover:bg-blue-400 cursor-pointer text-center text-white w-full`}>{props.text}</button>
+    )
+}
+
+export function TextAreaField(props){
+    return (
+        <>
+            <label htmlFor={props.label} className={`text-${props.textColor}  text-sm `}>{props.label}</label>
+            <textarea
+                name={props.label}
+                id={props.label}
+                placeholder={props.placeholder}
+                required
+                value={props.value}
+                onChange={props.onChange}
+                className={`border border-black rounded-lg px-4 py-2 w-full bg-white mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-[#9e6d3b]/40 focus:border-[#9e6d3b] transition-all`}
+            >
+                {props.value}
+            </textarea>
+        </>
     )
 }

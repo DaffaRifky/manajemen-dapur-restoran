@@ -19,6 +19,7 @@ authRouter.post("/signup", async (req: Request, res: Response) => {
   const parsed = signupSchema.safeParse(req.body);
 
   if (!parsed.success) return res.status(400).json({ fieldErrors: z.flattenError(parsed.error) });
+
   const { restaurantName, username, email, password } = parsed.data;
   const normalizedUsername = username.trim().toLowerCase();
   const normalizedEmail = email.trim().toLowerCase();

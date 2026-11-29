@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type SubmitEvent, type ChangeEvent } from "react";
 import { useNavigate, NavLink } from "react-router";
 import { InputField } from "./FormField";
 import { useMutation } from "@tanstack/react-query";
@@ -6,6 +6,8 @@ import { supabase } from "../lib/supabase";
 import { ChefHat } from "lucide-react";
 
 export default function LoginForm(){
+
+    // login logic
     const navigate = useNavigate();
     const [identifier, setIdentifier] = useState("");
     const [password, setPassword] = useState("");
@@ -37,8 +39,8 @@ export default function LoginForm(){
         },
     });
 
-    function handleSubmit(event) {
-        event.preventDefault();
+    function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+        e.preventDefault();
         loginMutation.mutate();
     }
 
@@ -60,7 +62,7 @@ export default function LoginForm(){
 
             <hr className="text-gray-300 mb-4"/>
 
-            {loginMutation.error && !loginMutation.error.fieldErrors &&
+            {loginMutation.error &&
                 <div className="mb-2 p-3 bg-red-200 rounded-xl text-red-700 text-xs">
                     <p role="alert">{loginMutation.error.message}</p>
                 </div>
@@ -72,7 +74,7 @@ export default function LoginForm(){
                 type="text"
                 required
                 value={identifier}
-                onChange={(event) => setIdentifier(event.target.value)}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setIdentifier(e.target.value)}
             />
             <InputField
                 textColor="black"
@@ -80,7 +82,7 @@ export default function LoginForm(){
                 type="password"
                 required
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
             />
 
             <hr className="text-gray-300 mt-2 mb-4"/>

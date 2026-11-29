@@ -67,12 +67,11 @@ model MenuItem {
   description  String?
   imagePath    String?
   price        Decimal  @db.Decimal(10, 2)
-  isAvailable  Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   restaurant Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  category   MenuCategory @relation(fields: [categoryId, restaurantId], references: [id, restaurantId], onDelete: NoAction)
+  Category   MenuCategory @relation(fields: [categoryId, restaurantId], references: [id, restaurantId], onDelete: NoAction)
 
   @@unique([restaurantId, name])
   @@index([restaurantId, categoryId])

@@ -1,18 +1,16 @@
 import { Card } from "../../../components/cards"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { supabase } from "../../../lib/supabase"
+import { getSupabaseSession } from "../../../lib/supabaseSession";
 import { useQuery } from "@tanstack/react-query";
 
 export default function Dashboard() {
 
-    const { data, isPending, error } = useQuery({
+    const { data, /* isPending,  error */ } = useQuery({
         queryKey: ["authed-user"],
         queryFn: async () => {
-            const { data: { session }, error: sessionError } =
-            await supabase.auth.getSession();
+            const session = await getSupabaseSession()
 
-            if (sessionError) throw sessionError;
-            if (!session) throw new Error("No active session");
+            if (!session) throw new Error("No active session")
 
             const response = await fetch("/api/auth/user", {
             headers: {

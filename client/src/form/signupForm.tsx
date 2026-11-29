@@ -9,6 +9,14 @@ import {
 // custom type untuk menunjukan error duplikat
 type FieldErrors = Partial<Record<"restaurantName" | "username" | "email" | "password" | "confirmPassword", string>>;
 
+type SignupValues = {
+    restaurantName: string;
+    username: string;
+    email: string;
+    password: string;
+    confirmPassword: string;
+};
+
 class SignupRequestError extends Error {
     fieldErrors?: FieldErrors;
 
@@ -21,7 +29,7 @@ class SignupRequestError extends Error {
 
 export default function SignupForm(){
     // inputed value
-    const [signupVal, setSignupVal] = useState({
+    const [signupVal, setSignupVal] = useState<SignupValues>({
         restaurantName: "",
         username: "",
         email: "",

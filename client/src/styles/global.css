@@ -4,3 +4,6 @@
     background-color: #F4EBBE;
 }
 
+html:has(dialog[open]) {
+    overflow: hidden;
+}
