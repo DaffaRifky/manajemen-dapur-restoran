@@ -1,6 +1,6 @@
 import { useState, type SubmitEvent, type ChangeEvent } from "react";
 import { useNavigate, NavLink } from "react-router";
-import { InputField } from "./FormField";
+import { InputField } from "../components/inputComponents";
 import { useMutation } from "@tanstack/react-query";
 import { supabase } from "../lib/supabase";
 import { ChefHat } from "lucide-react";

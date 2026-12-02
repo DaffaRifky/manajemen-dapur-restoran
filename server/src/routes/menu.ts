@@ -65,6 +65,57 @@ menuRouter.get("/category", requireAuth , async (req: Request, res: Response) =>
     res.json({ menuCategory });
 });
 
+// update menu category
+menuRouter.patch("/category/:id", requireAuth, async (req: Request, res: Response) => {
+    const auth = req.auth;
+    if (!auth) return res.status(401).json({ message: "Unauthorized" });
+
+    const parsedId = z.coerce.number().int().positive().safeParse(req.params.id);
+    if (!parsedId.success) return res.status(400).json({ message: "Invalid menu category ID" });
+
+    const parsedBody = menuCategorySchema.safeParse(req.body);
+    if (!parsedBody.success) {
+        return res.status(400).json({ message: "Category name must be between 1 and 50 characters" });
+    }
+
+    const categoryId = parsedId.data;
+    const { name } = parsedBody.data;
+    const category = await prisma.menuCategory.findFirst({
+        where: {
+            id: categoryId,
+            restaurantId: auth.restaurantId,
+        },
+    });
+
+    if (!category) return res.status(404).json({ message: "Menu category not found" });
+
+    const duplicateCategory = await prisma.menuCategory.findFirst({
+        where: {
+            restaurantId: auth.restaurantId,
+            id: { not: categoryId },
+            name: { equals: name, mode: "insensitive" },
+        },
+    });
+
+    if (duplicateCategory) {
+        return res.status(409).json({ message: "Menu category name already exists" });
+    }
+
+    const updatedCategory = await prisma.menuCategory.updateMany({
+        where: {
+            id: categoryId,
+            restaurantId: auth.restaurantId,
+        },
+        data: { name },
+    });
+
+    if (updatedCategory.count === 0) {
+        return res.status(404).json({ message: "Menu category not found" });
+    }
+
+    return res.json({ id: categoryId, name });
+});
+
 // =======================================================================
 //                      menu item CRUD operation
 // =======================================================================

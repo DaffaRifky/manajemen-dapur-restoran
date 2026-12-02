@@ -9,11 +9,11 @@ import {
 // import pages
 import Login from "../pages/login";
 import Signup from "../pages/signup";
-import Dashboard from "../pages/owner/dashboard/dashboard";
-import Menu from "../pages/owner/menu/menu";
-import Waiter from "../pages/owner/staff/waiterCRUD/waiter";
-import Chef from "../pages/owner/staff/chefCRUD/chef";
-import Cashier from "../pages/owner/staff/cashierCRUD/cashier";
+import Dashboard from "../pages/owner/dashboard";
+import Menu from "../pages/owner/menu";
+import Waiter from "../pages/owner/staff/waiter";
+import Chef from "../pages/owner/staff/chef";
+import Cashier from "../pages/owner/staff/cashier";
 
 // rute yang bisa diakses semua orang
 export const publicRoutes = [

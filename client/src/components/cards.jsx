@@ -1,24 +1,50 @@
 import { useState } from "react";
-import { Image, Plus } from "lucide-react";
+import {
+    Image,
+    Plus,
+    X,
+    Pencil,
+    Trash
+} from "lucide-react";
+
 
 export function Section(props){
     return(
         <>
-        {props.isAddSection === "true" ? (
+        {props.addSection ? (
+
             <button
-            className="bg-white hover:bg-gray-300 w-full py-4 px-8 rounded-2xl shadow font-bold mb-6 flex flex-row"
-            id={props.isAddSection}
+            className="bg-white hover:bg-gray-300 w-full py-3 px-8 rounded-2xl shadow font-bold mb-6 flex flex-row"
             command="show-modal"
             commandfor={props.modalFor}
             >
                 {props.text}
                 <Plus className="ml-auto"/>
             </button>
+
         ) : (
-            <div
-            className="bg-white py-4 px-8 rounded-2xl shadow font-bold mb-6"
-            id={props.isAddSection}>
-                {props.text}
+
+            <div className="bg-white rounded-2xl shadow font-bold mb-6 w-full flex flex-row justify-center items-center">
+
+                <p className="py-3 px-8 ">{props.text}</p>
+                <div className="ml-auto flex flex-row">
+                    <button
+                        className=" text-green-500 hover:text-white hover:bg-green-500 p-3"
+                        command="show-modal"
+                        commandfor={props.editModalFor ?? props.modalFor}
+                    >
+                        <Pencil size={24}/>
+                    </button>
+
+                    <button
+                        className=" text-red-500 hover:text-white hover:bg-red-500 p-3 rounded-r-2xl"
+                        command="show-modal"
+                        commandfor={props.deleteModalFor ?? props.modalFor}
+                    >
+                        <Trash size={24}/>
+                    </button>
+                </div>
+
             </div>
         )}
         </>
@@ -31,27 +57,39 @@ export function ImageCard(props){
     return(
         <div className="bg-white rounded-2xl shadow w-full h-60">
             {props.image && !imageFailed ? ( //jika gambar error atau tidak ada
-                <img
-                src={props.image}
-                alt={props.name}
-                onError={() => setImageFailed(true)}
-                className="rounded-t-2xl w-full h-40 object-cover"
-                />
+                <div className="relative w-full h-40 rounded-t-2xl overflow-hidden">
+                    <button
+                        className="absolute flex inset-0 bg-white/30 items-center justify-center opacity-0 hover:opacity-100"
+                        command="show-modal"
+                        commandfor={props.modalFor}
+                    >
+                        <Pencil size={50}/>
+                    </button>
+                    <img
+                        src={props.image}
+                        alt={props.name}
+                        onError={() => setImageFailed(true)}
+                        className="rounded-t-2xl w-full h-40 object-cover"
+                    />
+                </div>
             ) : props.image?.toLowerCase() === 'add' ? ( // jika kartu digunakan untuk membuka modal
                 <button
-                className="bg-white hover:bg-gray-300 cursor-pointer rounded-2xl shadow w-full h-60 flex items-center justify-center"
-                onClick={props.onClick}
-                command="show-modal"
-                commandfor={props.modalFor}
+                    className="bg-white hover:bg-gray-300 cursor-pointer rounded-2xl shadow w-full h-60 flex items-center justify-center"
+                    onClick={props.onClick}
+                    command="show-modal"
+                    commandfor={props.modalFor}
                 >
                     <Plus className="w-30 h-30 text-gray-500"/>
                 </button>
-            ) : (
+            ) : ( // kondisi default
                 <div className="w-full h-40 rounded-t-2xl bg-gray-100 flex items-center justify-center text-gray-500">
-                    <Image /> {/* kondisi default */}
+                    <Image />
                 </div>
             )}
-            <p className="text-2xl m-2">{props.name}</p>
+            <div className="w-full">
+                <h1 className="text-2xl mx-2">{props.name}</h1>
+                <p className="text-sm mx-2">{props.subname}</p>
+            </div>
         </div>
     )
 }
@@ -64,7 +102,6 @@ export function Card(props) {
     )
 }
 
-import { X } from "lucide-react"
 
 export function Modal(props){
     return(

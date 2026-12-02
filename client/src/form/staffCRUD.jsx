@@ -1,14 +1,13 @@
-import { InputField, SubmitFormButton } from "./FormField"
+import { InputField } from "../components/inputComponents"
 
 export default function StaffCRUD(){
     return(
         <form>
-            <p className="text-2xl">Tambah Waiter</p>
             <InputField textColor="black" type="text" label="Name"  />
             <InputField textColor="black" type="email" label="Email"  />
             <InputField textColor="black" type="password" label="Password"  />
 
-            <SubmitFormButton text="Simpan" />
+            <button className="p-2 rounded-xl mt-4 bg-blue-500 hover:bg-blue-400 cursor-pointer text-center text-white w-full">Simpan</button>
         </form>
     )
 }

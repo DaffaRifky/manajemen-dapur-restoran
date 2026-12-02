@@ -1,6 +1,6 @@
-import { Card } from "../../../components/cards"
+import { Card } from "../../components/cards"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { getSupabaseSession } from "../../../lib/supabaseSession";
+import { getSupabaseSession } from "../../lib/supabaseSession";
 import { useQuery } from "@tanstack/react-query";
 
 export default function Dashboard() {
