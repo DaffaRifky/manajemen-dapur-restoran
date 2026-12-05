@@ -1,5 +1,5 @@
 // import { useState, useEffect } from "react";
-import { Outlet, useNavigate } from "react-router";
+import { Outlet, useNavigate, useLocation } from "react-router";
 import Sidebar from "../components/sidebar";
 import Navbar from "../components/navbar";
 import { supabase } from "../lib/supabase";
@@ -43,6 +43,8 @@ export default function Layout(){
         setIsOpen((prev) => !prev);
     };
 
+    const location = useLocation();
+
     return (
     <div>
         <Sidebar
@@ -51,7 +53,12 @@ export default function Layout(){
             isOpen={isOpen}
         />
         <Navbar handleToggleMenu={handleToggleMenu}>
-            <p className="text-3xl">Header</p>
+            <p className="text-3xl">
+                {location.pathname.length > 10 ?
+                location.pathname.slice(1).charAt(6).toUpperCase() + location.pathname.slice(8)
+                :
+                location.pathname.slice(1).charAt(0).toUpperCase() + location.pathname.slice(2)}
+            </p>
         </Navbar>
         <main className="lg:ml-64 duration-300 p-8">
             <Outlet />
