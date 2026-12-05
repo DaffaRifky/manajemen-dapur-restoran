@@ -8,7 +8,7 @@ import { AddMenuCategory, AddMenuItem, EditMenuCategory } from "../../form/menuF
 export default function Menu(){
 
     // rendering menu category
-    const { data: menuCategory = []} = useQuery({
+    const { data: menuCategory = [], isLoading: menuCatLoading} = useQuery({
         queryKey: ["menu-category"],
         queryFn: getMenuCategory,
     })
@@ -17,13 +17,30 @@ export default function Menu(){
     const [menuCat, setMenuCat] = useState("")
 
     // render menu item
-    const { data: menuItem = [] } = useQuery({
+    const { data: menuItem = [], isLoading: menuItemLoading } = useQuery({
         queryKey: ["menu-Item"],
         queryFn: getMenuItem,
     });
 
     return(
         <>
+
+            {/* loading animation */}
+            {menuCatLoading || menuItemLoading ? (
+                <div className="animate-pulse">
+                    <Section isLoading/>
+                    <div className="grid gap-6 grid-cols-3 xl:grid-cols-5 mb-8">
+                        <ImageCard />
+                        <ImageCard />
+                        <ImageCard />
+                    </div>
+                    <Section isLoading />
+                    <div className="grid gap-6 grid-cols-3 xl:grid-cols-5 mb-8">
+                        <ImageCard />
+                        <ImageCard />
+                    </div>
+                </div>
+            ) : null }
 
             {/* map menu Categories and the menu items with corresponding Category */}
             {[...menuCategory].sort((a, b) => a.name.localeCompare(b.name)).map((category) => (

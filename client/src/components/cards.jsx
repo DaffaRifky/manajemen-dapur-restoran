@@ -22,6 +22,8 @@ export function Section(props){
                 <Plus className="ml-auto"/>
             </button>
 
+        ) : props.isLoading ? (
+            <div className="bg-white rounded-2xl p-6 shadow font-bold mb-6 w-full flex flex-row justify-center items-center animate-pulse"></div>
         ) : (
 
             <div className="bg-white rounded-2xl shadow font-bold mb-6 w-full flex flex-row justify-center items-center">
@@ -83,7 +85,7 @@ export function ImageCard(props){
                 </button>
             ) : ( // kondisi default
                 <div className="w-full h-40 rounded-t-2xl bg-gray-100 flex items-center justify-center text-gray-500">
-                    <Image />
+                    <Image size={64}/>
                 </div>
             )}
             <div className="w-full">
