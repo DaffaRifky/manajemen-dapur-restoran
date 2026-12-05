@@ -21,13 +21,14 @@ authRouter.post("/signup", async (req: Request, res: Response) => {
   if (!parsed.success) return res.status(400).json({ fieldErrors: z.flattenError(parsed.error) });
 
   const { restaurantName, username, email, password } = parsed.data;
+  const normalizedRestaurantName = restaurantName.trim();
   const normalizedUsername = username.trim().toLowerCase();
   const normalizedEmail = email.trim().toLowerCase();
 
   const [existingRestaurant, existingUser, existingEmail] = await Promise.all([
-    prisma.restaurant.findUnique({ where: { name: restaurantName.trim() } }),
-    prisma.user.findUnique({ where: { username: normalizedUsername } }),
-    prisma.user.findUnique({ where: { email: normalizedEmail } }),
+    prisma.restaurant.findFirst({ where: { name: { equals: normalizedRestaurantName, mode: "insensitive" } } }),
+    prisma.user.findFirst({ where: { username: { equals: normalizedUsername, mode: "insensitive" } } }),
+    prisma.user.findFirst({ where: { email: { equals: normalizedEmail, mode: "insensitive" } } }),
   ]);
 
   const fieldErrors: Record<string, string> = {};
@@ -61,7 +62,7 @@ authRouter.post("/signup", async (req: Request, res: Response) => {
 
     const restaurant = await prisma.restaurant.create({
       data: {
-        name: restaurantName,
+        name: normalizedRestaurantName,
         slug,
         users: {
           create: {
@@ -80,6 +81,24 @@ authRouter.post("/signup", async (req: Request, res: Response) => {
 
     if (deleteError) {
       console.error("Failed to remove Auth user after restaurant provisioning failed", deleteError);
+    }
+
+    if (typeof e === "object" && e !== null && "code" in e && e.code === "P2002") {
+      const [duplicateRestaurant, duplicateUsername, duplicateEmail] = await Promise.all([
+        prisma.restaurant.findFirst({ where: { name: { equals: normalizedRestaurantName, mode: "insensitive" } } }),
+        prisma.user.findFirst({ where: { username: { equals: normalizedUsername, mode: "insensitive" } } }),
+        prisma.user.findFirst({ where: { email: { equals: normalizedEmail, mode: "insensitive" } } }),
+      ]);
+
+      const duplicateFieldErrors: Record<string, string> = {};
+
+      if (duplicateRestaurant) duplicateFieldErrors.restaurantName = "Restaurant name is already taken";
+      if (duplicateUsername) duplicateFieldErrors.username = "Username is already taken";
+      if (duplicateEmail) duplicateFieldErrors.email = "Email is already registered";
+
+      if (Object.keys(duplicateFieldErrors).length > 0) {
+        return res.status(409).json({ fieldErrors: duplicateFieldErrors });
+      }
     }
 
     console.error("Failed to provision restaurant signup", e);

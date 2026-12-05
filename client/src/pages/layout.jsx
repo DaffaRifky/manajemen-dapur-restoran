@@ -3,7 +3,7 @@ import { Outlet, useNavigate } from "react-router";
 import Sidebar from "../components/sidebar";
 import Navbar from "../components/navbar";
 import { supabase } from "../lib/supabase";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export default function Layout(){
     // logout logic
@@ -37,13 +37,23 @@ export default function Layout(){
         })
     })
 
+    // sidebar toggle logic
+    const [isOpen, setIsOpen] = useState(false)
+    const handleToggleMenu = () => {
+        setIsOpen((prev) => !prev);
+    };
+
     return (
     <div>
         <Sidebar
             handleLogout={handleLogout}
+            handleToggleMenu={handleToggleMenu}
+            isOpen={isOpen}
         />
-        <Navbar><p className="text-3xl">Header</p></Navbar>
-        <main className="ml-64 p-8">
+        <Navbar handleToggleMenu={handleToggleMenu}>
+            <p className="text-3xl">Header</p>
+        </Navbar>
+        <main className="lg:ml-64 duration-300 p-8">
             <Outlet />
         </main>
     </div>

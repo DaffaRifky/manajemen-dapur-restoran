@@ -1,8 +1,9 @@
-import { useState, type SubmitEvent, type ChangeEvent } from "react";
+import { useState, useRef, type SubmitEvent, type ChangeEvent, useEffect } from "react";
 import { InputField, TextAreaField } from "../components/inputComponents";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { getSupabaseSession } from "../lib/supabaseSession";
 import { supabase } from "../lib/supabase";
+import { X } from "lucide-react";
 
 // * ===========================================================
 //                        * menu category
@@ -217,6 +218,21 @@ export function AddMenuItem({ category }: { category: string }){
         menuItemMutation.mutate({ ...newMenuItemVal, category })
     }
 
+    // preview image before upload
+    const [previewUrl, setPreviewUrl] = useState<string>("");
+    const imageInputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        if (!imageFile) {
+        return;
+        }
+        setPreviewUrl(URL.createObjectURL(imageFile));
+
+        return () => {
+        URL.revokeObjectURL(previewUrl);
+        }
+    }, [imageFile]);
+
     return(
         <form onSubmit={handleItemSubmit}>
 
@@ -263,6 +279,7 @@ export function AddMenuItem({ category }: { category: string }){
                 label="Gambar Menu"
                 placeholder="Pilih gambar menu"
                 type="file"
+                inputRef={imageInputRef}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => {
                     const file = e.target.files?.[0] ?? null
 
@@ -271,6 +288,25 @@ export function AddMenuItem({ category }: { category: string }){
                     setImageFile(file)
                 }}
             />
+
+            {previewUrl &&
+                <div>
+                    <button
+                        type="button"
+                        aria-label="Hapus gambar yang dipilih"
+                        className="absolute m-2 p-1 bg-white/50 hover:bg-white/75 rounded-lg"
+                        onClick={() => {
+                            if (imageInputRef.current) imageInputRef.current.value = "";
+                            setPreviewUrl("");
+                            setImageFile(null);
+                            setNewMenuItemVal({...newMenuItemVal, imagePath: ""})
+                        }}
+                    >
+                        <X size={20}/>
+                    </button>
+                    <img src={previewUrl} alt="Preview" className="border-2 border-black/50 border-dashed rounded-xl -z-10 w-full h-40 object-cover" />
+                </div>
+            }
 
             <button className="p-2 rounded-xl mt-4 bg-blue-500 hover:bg-blue-400 cursor-pointer text-center text-white w-full">Simpan</button>
 

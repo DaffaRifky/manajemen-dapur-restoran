@@ -1,9 +1,17 @@
+import { useState } from "react"
 import { Modal } from "../../../components/cards"
 import Table from "../../../components/table"
-import StaffCRUD from "../../../form/staffCRUD"
+import { AddStaffForm, DeleteStaffForm, EditStaffForm } from "../../../form/staffForm"
 import { InputField } from "../../../components/inputComponents"
 
 export default function Waiter(){
+    const [selectedStaff, setSelectedStaff] = useState(null)
+    const [staffToDelete, setStaffToDelete] = useState(null)
+
+    function closeModal(id) {
+        document.getElementById(id)?.close()
+    }
+
     return(
         <>
             <div className="flex gap-2 items-center mb-4">
@@ -11,7 +19,7 @@ export default function Waiter(){
                     <InputField placeholder="Cari nama atau email"/>
                 </div>
                 <button
-                    className="bg-blue-500 text-white text-sm mt-1 px-4 py-2 rounded-lg w-1/5" id="add-Staff"
+                    className="bg-blue-500 text-white text-sm mt-1 px-4 py-2 rounded-lg w-50" id="add-Staff"
                     command="show-modal"
                     commandfor="add-staff"
                     onClick={() => {
@@ -22,11 +30,39 @@ export default function Waiter(){
                 </button>
             </div>
 
-            <Modal modalFor="add-staff" title="Tambah staff waiter baru">
-                <StaffCRUD />
+            <Modal modalFor="add-staff" title="Tambah Waiter baru">
+                <AddStaffForm role="Waiter" />
             </Modal>
 
-            <Table />
+            <Table
+                role="Waiter"
+                onEdit={(staff) => {
+                    setSelectedStaff(staff)
+                    document.getElementById("edit-staff")?.showModal()
+                }}
+                onDelete={(staff) => {
+                    setStaffToDelete(staff)
+                    document.getElementById("delete-staff")?.showModal()
+                }}
+            />
+
+            <Modal modalFor="edit-staff" title="Edit Waiter">
+                {selectedStaff && (
+                    <EditStaffForm
+                        staff={selectedStaff}
+                        onSuccess={() => closeModal("edit-staff")}
+                    />
+                )}
+            </Modal>
+
+            <Modal modalFor="delete-staff" title="Hapus Waiter">
+                {staffToDelete && (
+                    <DeleteStaffForm
+                        staff={staffToDelete}
+                        onSuccess={() => closeModal("delete-staff")}
+                    />
+                )}
+            </Modal>
         </>
     )
 }

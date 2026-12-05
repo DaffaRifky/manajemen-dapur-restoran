@@ -3,29 +3,8 @@ import { InputField } from "../components/inputComponents";
 import { useState, type SubmitEvent, type ChangeEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import {
-  ChefHat
+    ChefHat
 } from "lucide-react";
-
-// custom type untuk menunjukan error duplikat
-type FieldErrors = Partial<Record<"restaurantName" | "username" | "email" | "password" | "confirmPassword", string>>;
-
-type SignupValues = {
-    restaurantName: string;
-    username: string;
-    email: string;
-    password: string;
-    confirmPassword: string;
-};
-
-class SignupRequestError extends Error {
-    fieldErrors?: FieldErrors;
-
-    constructor(message: string, fieldErrors?: FieldErrors) {
-        super(message);
-        this.name = "SignupRequestError";
-        this.fieldErrors = fieldErrors!;
-    }
-}
 
 export default function SignupForm(){
     // inputed value
@@ -44,6 +23,27 @@ export default function SignupForm(){
         userErr: "",
         emailErr: "",
     });
+
+    // custom type untuk menunjukan error duplikat
+    type FieldErrors = Partial<Record<"restaurantName" | "username" | "email" | "password" | "confirmPassword", string>>;
+
+    type SignupValues = {
+        restaurantName: string;
+        username: string;
+        email: string;
+        password: string;
+        confirmPassword: string;
+    };
+
+    class SignupRequestError extends Error {
+        fieldErrors?: FieldErrors;
+
+        constructor(message: string, fieldErrors?: FieldErrors) {
+            super(message);
+            this.name = "SignupRequestError";
+            this.fieldErrors = fieldErrors!;
+        }
+    }
 
     // logika respon dari server
     const navigate = useNavigate();

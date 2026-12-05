@@ -34,6 +34,7 @@ export default function Menu(){
                         editModalFor={`edit-category-${category.id}`}
                     />
 
+                    {/* edit menu category modal */}
                     <Modal
                         modalFor={`edit-category-${category.id}`}
                         title="Edit Kategori"
@@ -47,7 +48,7 @@ export default function Menu(){
                         />
                     </Modal>
 
-                    <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 xl:grid-cols-6 mb-8">
+                    <div className="grid gap-6 grid-cols-3 xl:grid-cols-5 mb-8">
                         {menuItem.filter((item) => item.categoryId === category.id).map((item) => {
                             const { data } = supabase.storage
                             .from("menu item images")
@@ -79,7 +80,7 @@ export default function Menu(){
             {/* add new menu Category section */}
             <Section text="Tambah Kategori Baru" addSection modalFor="section"/>
 
-            {/* add menu Category modal form */}
+            {/* add menu Category modal */}
             <Modal
             modalFor="section"
             title="Tambah Kategori Baru"
@@ -87,7 +88,9 @@ export default function Menu(){
                 <AddMenuCategory />
             </Modal>
 
-            {/* add menu item modal form */}
+
+
+            {/* add menu item modal */}
             <Modal
             modalFor="card"
             title={`Tambah ${menuCat} Baru`}

@@ -29,7 +29,7 @@ export function Section(props){
                 <p className="py-3 px-8 ">{props.text}</p>
                 <div className="ml-auto flex flex-row">
                     <button
-                        className=" text-green-500 hover:text-white hover:bg-green-500 p-3"
+                        className=" text-green-500 hover:text-white hover:bg-green-500 p-2 rounded-xl"
                         command="show-modal"
                         commandfor={props.editModalFor ?? props.modalFor}
                     >
@@ -37,7 +37,7 @@ export function Section(props){
                     </button>
 
                     <button
-                        className=" text-red-500 hover:text-white hover:bg-red-500 p-3 rounded-r-2xl"
+                        className=" text-red-500 hover:text-white hover:bg-red-500 p-2 rounded-xl mx-1"
                         command="show-modal"
                         commandfor={props.deleteModalFor ?? props.modalFor}
                     >
@@ -96,19 +96,18 @@ export function ImageCard(props){
 
 export function Card(props) {
     return (
-    <div className={`w-55 h-30 bg-white rounded-2xl shadow flex items-center justify-center`} >
+    <div className={`w-full h-30 bg-white rounded-2xl shadow flex items-center justify-center`} >
         {props.children}
     </div>
     )
 }
-
 
 export function Modal(props){
     return(
         <>
             <dialog
             id={props.modalFor}
-            className="fixed left-1/2 top-1/2 m-0 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 bg-white p-8 shadow-2xl rounded-2xl"
+            className="fixed left-1/2 top-1/2 m-0 w-[calc(100%-2rem)] max-w-sm lg:max-w-md -translate-x-1/2 -translate-y-1/2 bg-white p-8 shadow-lg rounded-2xl"
             >
                 <div id="header" className="flex flex-row">
                     <p className="text-2xl">{props.title}</p>

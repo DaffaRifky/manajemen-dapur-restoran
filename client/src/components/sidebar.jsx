@@ -1,6 +1,11 @@
 import { NavLink, useLocation } from "react-router";
 import { appRoutes, subAppRoutes } from "../routes/routes";
-import { IdCard, ChevronDown, ChevronUp } from "lucide-react";
+import {
+    IdCard,
+    ChevronDown,
+    ChevronUp,
+    X
+} from "lucide-react";
 import { useState } from "react";
 
 export default function Sidebar(props){
@@ -15,26 +20,37 @@ export default function Sidebar(props){
     function handleDD(){
         setddActive((active) => !active) // mengubah isi ddActive menjadi true dan sebaliknya
     }
-    
+
     // check apakah dropdown aktif atau link didalam dropdown aktif
     const location = useLocation();
     const isStaffRoute = subAppRoutes.some(({ path }) => location.pathname === path);
-    const staffOpen = ddActive || isStaffRoute; 
+    const staffOpen = ddActive || isStaffRoute;
 
     return(
-        <nav className="flex flex-col h-screen w-64 fixed inset-y-0 left-0 overflow-y-auto bg-[#1F2232] text-white border-r-2 border-black px-4">
+        <nav
+            className={`${props.isOpen ? "translate-x-0 duration-300" : "-translate-x-full duration-300"} lg:translate-x-0 flex flex-col lg:shadow-none shadow-lg h-screen w-64 fixed inset-y-0 left-0 z-50 overflow-y-auto bg-[#1F2232] text-white border-r-2 border-black px-4`}
+        >
 
             {/* top */}
-            <p className="bg-[#E6A23C] p-2 my-2 text-xl mx-auto text-black">LOGO</p>
+            <div className="flex flex-row  items-center">
+                <p className="bg-[#E6A23C] p-2 my-2 text-xl mx-auto text-black">LOGO</p>
+                <button
+                    className="bg-[#E6A23C] p-2 my-2 text-xl mx-auto text-black lg:hidden"
+                    onClick={props.handleToggleMenu}
+                >
+                    <X />
+                </button>
+            </div>
 
             <hr className={line}/> {/* pembatas */}
+
             {/* middle */}
             {appRoutes.map(({ label, path, icon }) => (
                 <NavLink
                 key={path}
                 to={path}
                 className={({ isActive }) => isActive ? activeButton : unactivebutton }>
-                    <div className="flex flex-row gap-2">
+                    <div className="flex flex-row gap-2 w-full">
                         {icon}
                         {label}
                     </div>
@@ -43,9 +59,9 @@ export default function Sidebar(props){
 
             <button
             onClick={handleDD}
-            className={ unactivebutton }
+            className={`${unactivebutton} w-full`}
             disabled={isStaffRoute}>
-                <div className="flex flex-row gap-2">
+                <div className="flex flex-row gap-2 w-full">
                     <IdCard />
                     Staff
                     <div className="ml-auto">
@@ -63,7 +79,7 @@ export default function Sidebar(props){
                             key={path}
                             to={path}
                             className={({ isActive }) =>isActive ? activeButton : unactivebutton }>
-                                <div className="flex flex-row gap-2">
+                                <div className="flex flex-row gap-2 w-full">
                                     {icon}
                                     {label}
                                 </div>
@@ -76,7 +92,7 @@ export default function Sidebar(props){
             <hr className={`${line} mt-auto`}/> {/* pembatas */}
             {/* bottom */}
 
-            <button className="hover:bg-red-500/30 text-red-500 text-left p-1.5 my-2 rounded-xl " onClick={props.handleLogout}>
+            <button className="hover:bg-red-500/30 text-red-500 text-left py-1.5 px-4 my-2 rounded-xl w-full" onClick={props.handleLogout}>
                 Logout
             </button>
         </nav>
