@@ -6,7 +6,7 @@ import {
     Pencil,
     Trash
 } from "lucide-react";
-
+import { MejaIcon } from "./svg";
 
 export function Section(props){
     return(
@@ -61,7 +61,7 @@ export function ImageCard(props){
             {props.image && !imageFailed ? ( //jika gambar error atau tidak ada
                 <div className="relative w-full h-40 rounded-t-2xl overflow-hidden">
                     <button
-                        className="absolute flex inset-0 bg-white/30 items-center justify-center opacity-0 hover:opacity-100"
+                        className="absolute flex inset-0 bg-green-300/30 items-center justify-center opacity-0 hover:opacity-100"
                         command="show-modal"
                         commandfor={props.modalFor}
                     >
@@ -74,7 +74,7 @@ export function ImageCard(props){
                         className="rounded-t-2xl w-full h-40 object-cover"
                     />
                 </div>
-            ) : props.image?.toLowerCase() === 'add' ? ( // jika kartu digunakan untuk membuka modal
+            ) : props.addCard ? ( // jika kartu digunakan untuk membuka modal
                 <button
                     className="bg-white hover:bg-gray-300 cursor-pointer rounded-2xl shadow w-full h-60 flex items-center justify-center"
                     onClick={props.onClick}
@@ -83,6 +83,19 @@ export function ImageCard(props){
                 >
                     <Plus className="w-30 h-30 text-gray-500"/>
                 </button>
+            ) : props.table ? ( // jika kartu digunakan untuk membuka modal
+                <div className="relative w-full h-40 rounded-t-2xl overflow-hidden">
+                    <button
+                        className="absolute flex inset-0 bg-green-300/30 items-center justify-center opacity-0 hover:opacity-100"
+                        command="show-modal"
+                        commandfor={props.modalFor}
+                    >
+                        <Pencil size={50}/>
+                    </button>
+                    <div className="w-full h-40 rounded-t-2xl bg-gray-100 flex items-center justify-center text-gray-500">
+                        <MejaIcon size={64}/>
+                    </div>
+                </div>
             ) : ( // kondisi default
                 <div className="w-full h-40 rounded-t-2xl bg-gray-100 flex items-center justify-center text-gray-500">
                     <Image size={64}/>

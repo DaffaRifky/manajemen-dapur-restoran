@@ -30,6 +30,8 @@ model Restaurant {
   tables     Table[]
   categories MenuCategory[]
   menuItems  MenuItem[]
+  orderItem  OrderItem[]
+  order  Order[]
 }
 
 model User {
@@ -89,4 +91,17 @@ model MenuItem {
 
   @@unique([restaurantId, name])
   @@index([restaurantId, categoryId])
+}
+
+model OrderItem{
+  id            Int       @id @default(autoincrement())
+  restaurantId  Int
+
+  restaurant Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+}
+model Order{
+  id            Int       @id @default(autoincrement())
+  restaurantId  Int
+
+  restaurant Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
 }

@@ -74,7 +74,12 @@ export function AddMenuCategory(){
 
             <hr className="mt-6 mb-2 "/>
 
-            <button className="p-2 rounded-xl mt-4 bg-blue-500 hover:bg-blue-400 cursor-pointer text-center text-white w-full">Simpan</button>
+            <button
+                className="p-2 rounded-xl mt-4 bg-blue-500 hover:bg-blue-400 cursor-pointer text-center text-white w-full"
+                disabled={menuCategoryMutation.isPending}
+            >
+                {menuCategoryMutation.isPending ? "menyimpan..." : "Simpan" }
+            </button>
         </form>
     )
 }
@@ -176,27 +181,40 @@ export function AddMenuItem({ category }: { category: string }){
             const session = await getSupabaseSession()
             if (!session) throw new Error("No active session")
 
-            const {data, error} = await supabase.storage
+            const {error: uploadError} = await supabase.storage
             .from("menu item images")
             .upload(item.imagePath, imageFile)
 
-            if (error) throw error
+            if (uploadError) throw uploadError
 
-            const response = await fetch("/api/menu/item", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${session.access_token}`
-                },
-                body: JSON.stringify(item)
-            })
+            try {
+                const response = await fetch("/api/menu/item", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${session.access_token}`
+                    },
+                    body: JSON.stringify(item)
+                })
 
-            const body = await response.json().catch(() => ({}))
-            if (!response.ok) {
-                throw new Error(body.message ?? "failed to create new menu item")
+                const body = await response.json().catch(() => ({}))
+                if (!response.ok) {
+                    throw new Error(body.message ?? "failed to create new menu item")
+                }
+
+                return body
+            } catch (error) {
+                const { error: cleanupError } = await supabase.storage
+                    .from("menu item images")
+                    .remove([item.imagePath])
+
+                if (cleanupError) {
+                    const message = error instanceof Error ? error.message : String(error)
+                    throw new Error(`${message}. Failed to remove uploaded image: ${cleanupError.message}`)
+                }
+
+                throw error
             }
-
-            return body
         },
 
         onSuccess: async () => {
@@ -214,7 +232,6 @@ export function AddMenuItem({ category }: { category: string }){
 
     function handleItemSubmit(e: SubmitEvent<HTMLFormElement>){
         e.preventDefault()
-        if (menuItemMutation.error) return
         menuItemMutation.mutate({ ...newMenuItemVal, category })
     }
 
@@ -283,7 +300,7 @@ export function AddMenuItem({ category }: { category: string }){
                 onChange={(e: ChangeEvent<HTMLInputElement>) => {
                     const file = e.target.files?.[0] ?? null
 
-                    setNewMenuItemVal({...newMenuItemVal, imagePath: file ? `${category}/${file.name}` : ""})
+                    setNewMenuItemVal({...newMenuItemVal, imagePath: file ? `${category}/${crypto.randomUUID()}-${file.name}` : ""})
 
                     setImageFile(file)
                 }}
@@ -308,7 +325,12 @@ export function AddMenuItem({ category }: { category: string }){
                 </div>
             }
 
-            <button className="p-2 rounded-xl mt-4 bg-blue-500 hover:bg-blue-400 cursor-pointer text-center text-white w-full">Simpan</button>
+            <button
+                className="p-2 rounded-xl mt-4 bg-blue-500 hover:bg-blue-400 cursor-pointer text-center text-white w-full"
+                disabled={menuItemMutation.isPending}
+            >
+                {menuItemMutation.isPending ? "menyimpan..." : "Simpan" }
+            </button>
 
         </form>
     )

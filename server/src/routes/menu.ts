@@ -143,13 +143,14 @@ menuRouter.post("/item", requireAuth, async (req: Request, res: Response) => {
 
     const normalizedName = name.trim().toLowerCase();
 
-    const existingName = await prisma.menuItem.findUnique({
+    const existingName = await prisma.menuItem.findFirst({
         where: {
-            restaurantId_name: {
-                restaurantId: auth.restaurantId,
-                name: normalizedName,
+            restaurantId: auth.restaurantId,
+            name: {
+                equals: name.trim(),
+                mode: "insensitive",
             },
-        }
+        },
     })
 
     if (existingName) return res.status(409).json({ message: "Menu item name already exist" })

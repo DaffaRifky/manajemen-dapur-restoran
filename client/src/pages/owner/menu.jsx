@@ -83,8 +83,7 @@ export default function Menu(){
 
                         {/* add new menu item card */}
                         <ImageCard
-                            image="add"
-                            name=""
+                            addCard
                             modalFor="card"
                             onClick={() => {
                                 setMenuCat(category.name)
@@ -95,7 +94,9 @@ export default function Menu(){
             ))}
 
             {/* add new menu Category section */}
-            <Section text="Tambah Kategori Baru" addSection modalFor="section"/>
+            {!menuItemLoading &&
+                <Section text="Tambah Kategori Baru" addSection modalFor="section"/>
+            }
 
             {/* add menu Category modal */}
             <Modal

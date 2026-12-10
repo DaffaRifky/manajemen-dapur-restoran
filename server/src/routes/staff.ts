@@ -273,4 +273,3 @@ staffRouter.delete("/staff/:id", requireAuth, async (req: Request, res: Response
 
   return res.status(204).send();
 });
-
