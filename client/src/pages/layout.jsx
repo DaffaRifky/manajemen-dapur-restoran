@@ -1,11 +1,12 @@
-// import { useState, useEffect } from "react";
-import { Outlet, useNavigate, useLocation } from "react-router";
+import { Outlet, useNavigate, useLocation, useOutletContext } from "react-router";
 import Sidebar from "../components/sidebar";
 import Navbar from "../components/navbar";
 import { supabase } from "../lib/supabase";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export default function Layout(){
+    const role = useOutletContext();
+
     // logout logic
     const navigate = useNavigate()
     async function handleLogout() {
@@ -28,15 +29,6 @@ export default function Layout(){
         navigate("/login", { replace: true });
     }
 
-    // protected route
-    useEffect(() => {
-        supabase.auth.getSession().then(({ data }) => {
-            if (!data.session) {
-                navigate("/login", { replace: true });
-            }
-        })
-    })
-
     // sidebar toggle logic
     const [isOpen, setIsOpen] = useState(false)
     const handleToggleMenu = () => {
@@ -51,6 +43,7 @@ export default function Layout(){
             handleLogout={handleLogout}
             handleToggleMenu={handleToggleMenu}
             isOpen={isOpen}
+            role={role}
         />
         <Navbar handleToggleMenu={handleToggleMenu}>
             <p className="text-3xl">
@@ -61,7 +54,7 @@ export default function Layout(){
             </p>
         </Navbar>
         <main className="lg:ml-64 duration-300 p-8 pt-23.5">
-            <Outlet />
+            <Outlet context={role} />
         </main>
     </div>
     );

@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import { prisma, supabaseAdmin, supabaseAnon } from "../lib/client";
-import { requireAuth } from "../middleware/auth";
+import { requireAuth, requireRole } from "../middleware/auth";
 
 export const menuRouter = Router();
 
@@ -14,7 +14,7 @@ const menuCategorySchema = z.object({
     name: z.string().trim().min(1).max(50)
 })
 
-menuRouter.post("/category", requireAuth, async (req: Request, res: Response) => {
+menuRouter.post("/category", requireAuth, requireRole("Owner"), async (req: Request, res: Response) => {
     const auth = req.auth
     if (!auth) {
         return res.status(401).json({ message: "Unauthorized" });
@@ -53,7 +53,7 @@ menuRouter.post("/category", requireAuth, async (req: Request, res: Response) =>
 })
 
 // get menu category
-menuRouter.get("/category", requireAuth , async (req: Request, res: Response) => {
+menuRouter.get("/category", requireAuth, requireRole("Owner", "Waiter", "Chef", "Cashier"), async (req: Request, res: Response) => {
     const auth = req.auth;
     if (!auth) return res.status(401).json({ message: "Unauthorized" });
 
@@ -67,7 +67,7 @@ menuRouter.get("/category", requireAuth , async (req: Request, res: Response) =>
 });
 
 // update menu category
-menuRouter.patch("/category/:id", requireAuth, async (req: Request, res: Response) => {
+menuRouter.patch("/category/:id", requireAuth, requireRole("Owner"), async (req: Request, res: Response) => {
     const auth = req.auth;
     if (!auth) return res.status(401).json({ message: "Unauthorized" });
 
@@ -119,7 +119,7 @@ menuRouter.patch("/category/:id", requireAuth, async (req: Request, res: Respons
 });
 
 // deactivate menu category and its active menu items
-menuRouter.delete("/category/:id", requireAuth, async (req: Request, res: Response) => {
+menuRouter.delete("/category/:id", requireAuth, requireRole("Owner"), async (req: Request, res: Response) => {
     const auth = req.auth;
     if (!auth) return res.status(401).json({ message: "Unauthorized" });
 
@@ -200,7 +200,7 @@ const menuItemSchema = z.object({
     imagePath: z.string().trim().min(1).max(500)
 })
 
-menuRouter.post("/item", requireAuth, async (req: Request, res: Response) => {
+menuRouter.post("/item", requireAuth, requireRole("Owner"), async (req: Request, res: Response) => {
     const auth = req.auth
     if (!auth) {
         return res.status(401).json({ message: "Unauthorized" });
@@ -260,7 +260,7 @@ menuRouter.post("/item", requireAuth, async (req: Request, res: Response) => {
 })
 
 // get menu item
-menuRouter.get("/item", requireAuth , async (req: Request, res: Response) => {
+menuRouter.get("/item", requireAuth, requireRole("Owner", "Waiter", "Chef", "Cashier"), async (req: Request, res: Response) => {
     const auth = req.auth;
     if (!auth) return res.status(401).json({ message: "Unauthorized" });
 
@@ -282,7 +282,7 @@ const editMenuItemSchema = z.object({
 });
 
 // update menu item
-menuRouter.patch("/item/:id", requireAuth, async (req: Request, res: Response) => {
+menuRouter.patch("/item/:id", requireAuth, requireRole("Owner"), async (req: Request, res: Response) => {
     const auth = req.auth;
     if (!auth) return res.status(401).json({ message: "Unauthorized" });
 
@@ -338,7 +338,7 @@ menuRouter.patch("/item/:id", requireAuth, async (req: Request, res: Response) =
 });
 
 // deactivate menu item
-menuRouter.delete("/item/:id", requireAuth, async (req: Request, res: Response) => {
+menuRouter.delete("/item/:id", requireAuth, requireRole("Owner"), async (req: Request, res: Response) => {
     const auth = req.auth;
     if (!auth) return res.status(401).json({ message: "Unauthorized" });
 

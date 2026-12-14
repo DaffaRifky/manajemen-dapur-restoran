@@ -24,7 +24,9 @@ export default function Sidebar(props){
 
     // check apakah dropdown aktif atau link didalam dropdown aktif
     const location = useLocation();
-    const isStaffRoute = subAppRoutes.some(({ path }) => location.pathname === path);
+    const visibleAppRoutes = appRoutes.filter(({ role }) => role === props.role);
+    const visibleSubAppRoutes = subAppRoutes.filter(({ role }) => role === props.role);
+    const isStaffRoute = visibleSubAppRoutes.some(({ path }) => location.pathname === path);
     const staffOpen = ddActive || isStaffRoute;
 
     return(
@@ -46,7 +48,7 @@ export default function Sidebar(props){
             <hr className={line}/> {/* pembatas */}
 
             {/* middle */}
-            {appRoutes.map(({ label, path, icon }) => (
+            {visibleAppRoutes.map(({ label, path, icon }) => (
                 <NavLink
                 key={path}
                 to={path}
@@ -58,36 +60,40 @@ export default function Sidebar(props){
                 </NavLink>
             ))}
 
-            <button
-            onClick={handleDD}
-            className={`${unactivebutton} w-full`}
-            disabled={isStaffRoute}>
-                <div className="flex flex-row gap-2 w-full">
-                    <IdCard />
-                    Staff
-                    <div className="ml-auto">
-                        {staffOpen ? <ChevronUp /> : <ChevronDown />}
-                    </div>
-                </div>
-            </button>
+            {visibleSubAppRoutes.length > 0 &&
+                <>
+                    <button
+                    onClick={handleDD}
+                    className={`${unactivebutton} w-full`}
+                    disabled={isStaffRoute}>
+                        <div className="flex flex-row gap-2 w-full">
+                            <IdCard />
+                            Staff
+                            <div className="ml-auto">
+                                {staffOpen ? <ChevronUp /> : <ChevronDown />}
+                            </div>
+                        </div>
+                    </button>
 
-            {staffOpen &&
-                <div className="flex flex-row">
-                    <div className="w-0.5 h-30 bg-amber-50 my-2.25 mx-4 rounded-2xl"></div>
-                    <div className="w-full">
-                        {subAppRoutes.map(({ label, path, icon }) => (
-                            <NavLink
-                            key={path}
-                            to={path}
-                            className={({ isActive }) =>isActive ? activeButton : unactivebutton }>
-                                <div className="flex flex-row gap-2 w-full">
-                                    {icon}
-                                    {label}
-                                </div>
-                            </NavLink>
-                        ))}
-                    </div>
-                </div>
+                    {staffOpen &&
+                        <div className="flex flex-row">
+                            <div className="w-0.5 h-30 bg-amber-50 my-2.25 mx-4 rounded-2xl"></div>
+                            <div className="w-full">
+                                {visibleSubAppRoutes.map(({ label, path, icon }) => (
+                                    <NavLink
+                                    key={path}
+                                    to={path}
+                                    className={({ isActive }) =>isActive ? activeButton : unactivebutton }>
+                                        <div className="flex flex-row gap-2 w-full">
+                                            {icon}
+                                            {label}
+                                        </div>
+                                    </NavLink>
+                                ))}
+                            </div>
+                        </div>
+                    }
+                </>
             }
 
             <hr className={`${line} mt-auto`}/> {/* pembatas */}

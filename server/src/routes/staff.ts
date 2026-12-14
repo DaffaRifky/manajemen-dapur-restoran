@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import { prisma, supabaseAdmin } from "../lib/client";
-import { requireAuth } from "../middleware/auth";
+import { requireAuth, requireRole } from "../middleware/auth";
 
 export const staffRouter = Router();
 
@@ -13,13 +13,10 @@ const staffSchema = z.object({
   password: z.string().min(8),
 });
 
-staffRouter.post("/staff", requireAuth, async (req: Request, res: Response) => {
+staffRouter.post("/staff", requireAuth, requireRole("Owner"), async (req: Request, res: Response) => {
   const auth = req.auth;
   if (!auth) {
     return res.status(401).json({ message: "Unauthorized" });
-  }
-  if (auth.role !== "Owner") {
-    return res.status(403).json({ message: "Only restaurant owners can add staff." });
   }
 
   const parsed = staffSchema.safeParse(req.body);
@@ -113,12 +110,9 @@ staffRouter.post("/staff", requireAuth, async (req: Request, res: Response) => {
 });
 
 // fetching restaurant staff
-staffRouter.get("/staff", requireAuth , async (req: Request, res: Response) => {
+staffRouter.get("/staff", requireAuth, requireRole("Owner"), async (req: Request, res: Response) => {
   const auth = req.auth;
   if (!auth) return res.status(401).json({ message: "Unauthorized" });
-  if (auth.role !== "Owner") {
-    return res.status(403).json({ message: "Only restaurant owners can view staff." });
-  }
 
   const staff = await prisma.user.findMany({
     where: {
@@ -140,12 +134,9 @@ const updateStaffSchema = z.object({
   password: z.string().min(8).optional(),
 });
 
-staffRouter.patch("/staff/:id", requireAuth, async (req: Request, res: Response) => {
+staffRouter.patch("/staff/:id", requireAuth, requireRole("Owner"), async (req: Request, res: Response) => {
   const auth = req.auth;
   if (!auth) return res.status(401).json({ message: "Unauthorized" });
-  if (auth.role !== "Owner") {
-    return res.status(403).json({ message: "Only restaurant owners can edit staff." });
-  }
 
   const parsedId = staffIdSchema.safeParse(req.params.id);
   if (!parsedId.success) return res.status(400).json({ message: "Invalid staff ID" });
@@ -230,12 +221,9 @@ staffRouter.patch("/staff/:id", requireAuth, async (req: Request, res: Response)
 });
 
 // delete restaurant staff
-staffRouter.delete("/staff/:id", requireAuth, async (req: Request, res: Response) => {
+staffRouter.delete("/staff/:id", requireAuth, requireRole("Owner"), async (req: Request, res: Response) => {
   const auth = req.auth;
   if (!auth) return res.status(401).json({ message: "Unauthorized" });
-  if (auth.role !== "Owner") {
-    return res.status(403).json({ message: "Only restaurant owners can delete staff." });
-  }
 
   const parsedId = staffIdSchema.safeParse(req.params.id);
   if (!parsedId.success) return res.status(400).json({ message: "Invalid staff ID" });

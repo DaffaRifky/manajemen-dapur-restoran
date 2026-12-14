@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import { prisma } from "../lib/client";
-import { requireAuth } from "../middleware/auth";
+import { requireAuth, requireRole } from "../middleware/auth";
 
 export const mejaRouter = Router();
 
@@ -10,26 +10,13 @@ const mejaSchema = z.object({
   chairs: z.number().int().positive(),
 });
 
-function getOwnerAuth(req: Request, res: Response) {
-  const auth = req.auth;
-  if (!auth) {
-    res.status(401).json({ message: "Unauthorized" });
-    return;
-  }
-  if (auth.role !== "Owner") {
-    res.status(403).json({ message: "Only restaurant owners can manage tables." });
-    return;
-  }
-  return auth;
-}
-
 function isUniqueConstraintError(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
 }
 
-mejaRouter.get("/meja", requireAuth, async (req: Request, res: Response) => {
-  const auth = getOwnerAuth(req, res);
-  if (!auth) return;
+mejaRouter.get("/meja", requireAuth, requireRole("Owner"), async (req: Request, res: Response) => {
+  const auth = req.auth;
+  if (!auth) return res.status(401).json({ message: "Unauthorized" });
 
   const meja = await prisma.table.findMany({
     where: { restaurantId: auth.restaurantId },
@@ -38,9 +25,9 @@ mejaRouter.get("/meja", requireAuth, async (req: Request, res: Response) => {
   return res.json({ meja });
 });
 
-mejaRouter.post("/meja", requireAuth, async (req: Request, res: Response) => {
-  const auth = getOwnerAuth(req, res);
-  if (!auth) return;
+mejaRouter.post("/meja", requireAuth, requireRole("Owner"), async (req: Request, res: Response) => {
+  const auth = req.auth;
+  if (!auth) return res.status(401).json({ message: "Unauthorized" });
 
   const parsed = mejaSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -70,9 +57,9 @@ mejaRouter.post("/meja", requireAuth, async (req: Request, res: Response) => {
   }
 });
 
-mejaRouter.patch("/meja/:id", requireAuth, async (req: Request, res: Response) => {
-  const auth = getOwnerAuth(req, res);
-  if (!auth) return;
+mejaRouter.patch("/meja/:id", requireAuth, requireRole("Owner"), async (req: Request, res: Response) => {
+  const auth = req.auth;
+  if (!auth) return res.status(401).json({ message: "Unauthorized" });
 
   const parsedId = z.coerce.number().int().positive().safeParse(req.params.id);
   if (!parsedId.success) return res.status(400).json({ message: "ID meja tidak valid." });
@@ -113,9 +100,9 @@ mejaRouter.patch("/meja/:id", requireAuth, async (req: Request, res: Response) =
   }
 });
 
-mejaRouter.delete("/meja/:id", requireAuth, async (req: Request, res: Response) => {
-  const auth = getOwnerAuth(req, res);
-  if (!auth) return;
+mejaRouter.delete("/meja/:id", requireAuth, requireRole("Owner"), async (req: Request, res: Response) => {
+  const auth = req.auth;
+  if (!auth) return res.status(401).json({ message: "Unauthorized" });
 
   const parsedId = z.coerce.number().int().positive().safeParse(req.params.id);
   if (!parsedId.success) return res.status(400).json({ message: "ID meja tidak valid." });
