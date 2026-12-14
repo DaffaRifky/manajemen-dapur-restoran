@@ -4,7 +4,8 @@ import {
     IdCard,
     ChevronDown,
     ChevronUp,
-    X
+    X,
+    LogOut
 } from "lucide-react";
 import { useState } from "react";
 
@@ -92,7 +93,8 @@ export default function Sidebar(props){
             <hr className={`${line} mt-auto`}/> {/* pembatas */}
             {/* bottom */}
 
-            <button className="hover:bg-red-500/30 text-red-500 text-left py-1.5 px-4 my-2 rounded-xl w-full" onClick={props.handleLogout}>
+            <button className="flex flex-row gap-2 hover:bg-red-500/30 text-red-500 text-left py-1.5 px-2 my-2 rounded-xl w-full" onClick={props.handleLogout}>
+                <LogOut />
                 Logout
             </button>
         </nav>

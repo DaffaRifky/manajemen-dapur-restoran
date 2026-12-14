@@ -59,7 +59,8 @@ menuRouter.get("/category", requireAuth , async (req: Request, res: Response) =>
 
     const menuCategory = await prisma.menuCategory.findMany({
         where: {
-            restaurantId: auth.restaurantId
+            restaurantId: auth.restaurantId,
+            isActive: true,
         }
     });
     res.json({ menuCategory });
@@ -84,6 +85,7 @@ menuRouter.patch("/category/:id", requireAuth, async (req: Request, res: Respons
         where: {
             id: categoryId,
             restaurantId: auth.restaurantId,
+            isActive: true,
         },
     });
 
@@ -116,6 +118,75 @@ menuRouter.patch("/category/:id", requireAuth, async (req: Request, res: Respons
     return res.json({ id: categoryId, name });
 });
 
+// deactivate menu category and its active menu items
+menuRouter.delete("/category/:id", requireAuth, async (req: Request, res: Response) => {
+    const auth = req.auth;
+    if (!auth) return res.status(401).json({ message: "Unauthorized" });
+
+    const parsedId = z.coerce.number().int().positive().safeParse(req.params.id);
+    if (!parsedId.success) return res.status(400).json({ message: "Invalid menu category ID" });
+
+    const parsedBody = z.object({
+        expectedItemCount: z.number().int().nonnegative(),
+    }).safeParse(req.body);
+    if (!parsedBody.success) {
+        return res.status(400).json({ message: "Invalid menu item count confirmation" });
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+        const category = await tx.menuCategory.findFirst({
+            where: {
+                id: parsedId.data,
+                restaurantId: auth.restaurantId,
+                isActive: true,
+            },
+        });
+
+        if (!category) return null;
+
+        const activeItemCount = await tx.menuItem.count({
+            where: {
+                categoryId: category.id,
+                restaurantId: auth.restaurantId,
+                isActive: true,
+            },
+        });
+        if (activeItemCount !== parsedBody.data.expectedItemCount) {
+            return { changedItemCount: activeItemCount };
+        }
+
+        const archivedItems = await tx.menuItem.updateMany({
+            where: {
+                categoryId: category.id,
+                restaurantId: auth.restaurantId,
+                isActive: true,
+            },
+            data: { isActive: false },
+        });
+
+        await tx.menuCategory.updateMany({
+            where: {
+                id: category.id,
+                restaurantId: auth.restaurantId,
+                isActive: true,
+            },
+            data: { isActive: false },
+        });
+
+        return { archivedItemCount: archivedItems.count, changedItemCount: null };
+    }, { isolationLevel: "Serializable" });
+
+    if (!result) return res.status(404).json({ message: "Menu category not found" });
+    if (result.changedItemCount !== null) {
+        return res.status(409).json({
+            message: "Menu items changed since confirmation. Please review the category again.",
+            activeItemCount: result.changedItemCount,
+        });
+    }
+
+    return res.json({ id: parsedId.data, archivedItemCount: result.archivedItemCount });
+});
+
 // =======================================================================
 //                      menu item CRUD operation
 // =======================================================================
@@ -125,7 +196,7 @@ const menuItemSchema = z.object({
     name: z.string().trim().min(1).max(50),
     description: z.string().trim().min(1).max(500),
     price: z.number().min(1).max(99_999_999),
-    category: z.string().trim().min(1).max(50),
+    categoryId: z.number().int().positive(),
     imagePath: z.string().trim().min(1).max(500)
 })
 
@@ -139,54 +210,52 @@ menuRouter.post("/item", requireAuth, async (req: Request, res: Response) => {
 
     if (!parsed.success) return res.status(400).json({message: z.flattenError(parsed.error)})
 
-    const {name, description, price, category, imagePath} = parsed.data
+    const {name, description, price, categoryId, imagePath} = parsed.data
 
-    const normalizedName = name.trim().toLowerCase();
-
-    const existingName = await prisma.menuItem.findFirst({
-        where: {
-            restaurantId: auth.restaurantId,
-            name: {
-                equals: name.trim(),
-                mode: "insensitive",
-            },
-        },
-    })
-
-    if (existingName) return res.status(409).json({ message: "Menu item name already exist" })
-
-    // const normalizedCategory = category.trim()
-
-    const menuCategory = await prisma.menuCategory.findUnique({
-        where: {
-            restaurantId_name: {
+    const newMenuItem = await prisma.$transaction(async (tx) => {
+        const existingName = await tx.menuItem.findFirst({
+            where: {
                 restaurantId: auth.restaurantId,
-                name: category.trim(),
+                name: { equals: name, mode: "insensitive" },
             },
-        }
-    })
+        });
+        if (existingName) return { conflict: true as const };
 
-    if (!menuCategory) {
-        return res.status(404).json({ message: "Menu category not found" })
+        const menuCategory = await tx.menuCategory.findFirst({
+            where: {
+                id: categoryId,
+                restaurantId: auth.restaurantId,
+                isActive: true,
+            },
+        });
+        if (!menuCategory) return { categoryMissing: true as const };
+
+        const item = await tx.menuItem.create({
+            data: {
+                restaurantId: auth.restaurantId,
+                name,
+                categoryId: menuCategory.id,
+                description,
+                price,
+                imagePath
+            }
+        });
+        return { item };
+    }, { isolationLevel: "Serializable" });
+
+    if ("conflict" in newMenuItem) {
+        return res.status(409).json({ message: "Menu item name already exists" });
+    }
+    if ("categoryMissing" in newMenuItem) {
+        return res.status(404).json({ message: "Menu category not found" });
     }
 
-    const newMenuItem = await prisma.menuItem.create({
-        data: {
-            restaurantId: auth.restaurantId,
-            name,
-            categoryId: menuCategory.id,
-            description,
-            price,
-            imagePath
-        }
-    })
-
     return res.status(201).json({
-        id: newMenuItem.id,
-        name: newMenuItem.name,
-        description: newMenuItem.description,
-        price: newMenuItem.price,
-        imagePath: newMenuItem.imagePath
+        id: newMenuItem.item.id,
+        name: newMenuItem.item.name,
+        description: newMenuItem.item.description,
+        price: newMenuItem.item.price,
+        imagePath: newMenuItem.item.imagePath
     })
 })
 
@@ -197,8 +266,94 @@ menuRouter.get("/item", requireAuth , async (req: Request, res: Response) => {
 
     const menuItem = await prisma.menuItem.findMany({
         where: {
-            restaurantId: auth.restaurantId
+            restaurantId: auth.restaurantId,
+            isActive: true,
         }
     });
     res.json({ menuItem });
+});
+
+const editMenuItemSchema = z.object({
+    name: z.string().trim().min(1).max(50),
+    description: z.string().trim().max(500).nullable(),
+    price: z.number().min(1).max(99_999_999),
+    categoryId: z.number().int().positive(),
+    imagePath: z.string().trim().min(1).max(500).nullable(),
+});
+
+// update menu item
+menuRouter.patch("/item/:id", requireAuth, async (req: Request, res: Response) => {
+    const auth = req.auth;
+    if (!auth) return res.status(401).json({ message: "Unauthorized" });
+
+    const parsedId = z.coerce.number().int().positive().safeParse(req.params.id);
+    if (!parsedId.success) return res.status(400).json({ message: "Invalid menu item ID" });
+
+    const parsedBody = editMenuItemSchema.safeParse(req.body);
+    if (!parsedBody.success) {
+        return res.status(400).json({ message: "Invalid menu item details" });
+    }
+
+    const { name, description, price, categoryId, imagePath } = parsedBody.data;
+    const result = await prisma.$transaction(async (tx) => {
+        const item = await tx.menuItem.findFirst({
+            where: {
+                id: parsedId.data,
+                restaurantId: auth.restaurantId,
+                isActive: true,
+            },
+        });
+        if (!item) return { notFound: true as const };
+
+        const category = await tx.menuCategory.findFirst({
+            where: {
+                id: categoryId,
+                restaurantId: auth.restaurantId,
+                isActive: true,
+            },
+        });
+        if (!category) return { categoryMissing: true as const };
+
+        const duplicateName = await tx.menuItem.findFirst({
+            where: {
+                restaurantId: auth.restaurantId,
+                id: { not: item.id },
+                name: { equals: name, mode: "insensitive" },
+            },
+        });
+        if (duplicateName) return { conflict: true as const };
+
+        const updatedItem = await tx.menuItem.update({
+            where: { id: item.id },
+            data: { name, description, price, categoryId: category.id, imagePath },
+        });
+        return { item: updatedItem };
+    }, { isolationLevel: "Serializable" });
+
+    if ("notFound" in result) return res.status(404).json({ message: "Menu item not found" });
+    if ("categoryMissing" in result) return res.status(404).json({ message: "Menu category not found" });
+    if ("conflict" in result) return res.status(409).json({ message: "Menu item name already exists" });
+
+    return res.json(result.item);
+});
+
+// deactivate menu item
+menuRouter.delete("/item/:id", requireAuth, async (req: Request, res: Response) => {
+    const auth = req.auth;
+    if (!auth) return res.status(401).json({ message: "Unauthorized" });
+
+    const parsedId = z.coerce.number().int().positive().safeParse(req.params.id);
+    if (!parsedId.success) return res.status(400).json({ message: "Invalid menu item ID" });
+
+    const result = await prisma.menuItem.updateMany({
+        where: {
+            id: parsedId.data,
+            restaurantId: auth.restaurantId,
+            isActive: true,
+        },
+        data: { isActive: false },
+    });
+
+    if (result.count === 0) return res.status(404).json({ message: "Menu item not found" });
+    return res.json({ id: parsedId.data });
 });

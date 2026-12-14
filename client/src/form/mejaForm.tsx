@@ -12,25 +12,28 @@ const initialValues: MejaValues = { name: "", chairs: null };
 
 function MejaFields({ values, onChange }: { values: MejaValues; onChange: (values: MejaValues) => void }) {
     return (
-        <>
-            <InputField
-                type="text"
-                label="Nama Meja"
-                placeholder="Masukkan nama meja"
-                value={values.name}
-                onChange={(event: ChangeEvent<HTMLInputElement>) => onChange({ ...values, name: event.target.value })}
-            />
+        <div className="grid grid-cols-3 gap-2">
+            <div className="col-span-2">
+                <InputField
+                    type="text"
+                    label="Nama Meja"
+                    placeholder="Masukkan nama meja"
+                    value={values.name}
+                    onChange={(event: ChangeEvent<HTMLInputElement>) => onChange({ ...values, name: event.target.value })}
+                />
+            </div>
+            <div>
             <InputField
                 type="number"
                 label="Jumlah Kursi"
-                placeholder="Masukkan jumlah kursi"
-                value={values.chairs ?? ""}
+                value={values.chairs ?? 0}
                 onChange={(event: ChangeEvent<HTMLInputElement>) => onChange({
                     ...values,
                     chairs: event.target.value === "" ? null : Number(event.target.value),
                 })}
             />
-        </>
+            </div>
+        </div>
     );
 }
 

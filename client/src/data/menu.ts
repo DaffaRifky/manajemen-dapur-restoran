@@ -1,7 +1,7 @@
 import { getSupabaseSession } from "../lib/supabaseSession";
 
 // * menu category data
-type MenuCategory = {
+export type MenuCategory = {
     id: number;
     name: string;
 };
@@ -42,12 +42,12 @@ export async function getMenuCategory(): Promise<MenuCategory[]> {
 }
 
 // * menu item data
-type MenuItem = {
+export type MenuItem = {
     id: number,
     name: string,
-    description: string,
-    price: number,
-    imagePath: string,
+    description: string | null,
+    price: number | string,
+    imagePath: string | null,
     categoryId: number,
 }
 
@@ -73,19 +73,6 @@ export async function getMenuItem(): Promise<MenuItem[]> {
     const body = await response.json() as MenItRes;
     return body.menuItem;
 
-    // how to use inside a component
-    /*
-    const { data: menuItem = [] } = useQuery({
-        queryKey: ["menu-Item"],
-        queryFn: getMenuItem,
-    });
-
-    return(
-        {menuItem.map((item) => (
-            <p>{item.name}</p>
-        ))}
-    )
-    */
 }
 
 

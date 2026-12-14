@@ -7,7 +7,8 @@ export function InputField(props){
         value,
         onChange,
         error,
-        textColor
+        textColor,
+        required = true
     } = props
 
     return(
@@ -18,7 +19,7 @@ export function InputField(props){
             id={label}
             ref={inputRef}
             placeholder={placeholder}
-            required
+            required={required}
             value={value}
             onChange={onChange}
             className={`border border-black/50 rounded-lg px-4 py-2 w-full bg-white mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-[#9e6d3b]/40 focus:border-[#9e6d3b] transition-all`}
@@ -30,14 +31,18 @@ export function InputField(props){
 
 export function SelectField(props){
     return(
-        <div className="flex flex-row">
-            <label htmlFor={props.label} className="text-white">{props.label}</label>
-            <select name="" id={props.label}>
+        <>
+        <label htmlFor={props.label} className={`text-${props.textColor}  text-sm `}>{props.label}</label>
+            <select
+                name={props.label}
+                id={props.label}
+                className={`border border-black/50 rounded-lg px-4 py-2 w-full bg-white mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-[#9e6d3b]/40 focus:border-[#9e6d3b] transition-all`}
+            >
                 {Object.values(props.optionValue).map((value) => (
                     <option key={value} value={value}>{value}</option>
                 ))}
             </select>
-        </div>
+        </>
     )
 }
 
@@ -58,7 +63,7 @@ export function TextAreaField(props){
                 name={props.label}
                 id={props.label}
                 placeholder={props.placeholder}
-                required
+                required={props.required ?? true}
                 value={props.value}
                 onChange={props.onChange}
                 className={`border border-black rounded-lg px-4 py-2 w-full bg-white mt-1 text-sm focus:outline-none focus:ring-2 focus:ring-[#9e6d3b]/40 focus:border-[#9e6d3b] transition-all`}

@@ -12,7 +12,7 @@ export default function Meja() {
     return (
         <>
             {isLoading ? (
-                <div className="grid gap-6 grid-cols-3 xl:grid-cols-5 mb-8 animate-pulse">
+                <div className="grid gap-6 grid-cols-2 xs:grid-cols-3 xl:grid-cols-5 mb-8 animate-pulse">
                     <ImageCard />
                     <ImageCard />
                     <ImageCard />
@@ -23,7 +23,7 @@ export default function Meja() {
             ) : isError ? (
                 <p role="alert" className="mb-4 text-red-700">{error.message}</p>
             ) : (
-                <div className="grid gap-6 grid-cols-3 xl:grid-cols-5 mb-8">
+                <div className="grid gap-6 grid-cols-2 xs:grid-cols-3 xl:grid-cols-5 mb-8">
                     {mejaList.map((meja) => {
                         const editModalId = `edit-meja-${meja.id}`;
                         const deleteModalId = `delete-meja-${meja.id}`;

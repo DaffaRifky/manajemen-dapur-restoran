@@ -54,13 +54,13 @@ export default function Layout(){
         />
         <Navbar handleToggleMenu={handleToggleMenu}>
             <p className="text-3xl">
-                {location.pathname.length > 10 ?
+                {location.pathname.length >= 11 ?
                 location.pathname.slice(1).charAt(6).toUpperCase() + location.pathname.slice(8)
                 :
                 location.pathname.slice(1).charAt(0).toUpperCase() + location.pathname.slice(2)}
             </p>
         </Navbar>
-        <main className="lg:ml-64 duration-300 p-8">
+        <main className="lg:ml-64 duration-300 p-8 pt-23.5">
             <Outlet />
         </main>
     </div>

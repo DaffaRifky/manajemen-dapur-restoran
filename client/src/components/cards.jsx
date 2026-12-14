@@ -8,6 +8,14 @@ import {
 } from "lucide-react";
 import { MejaIcon } from "./svg";
 
+export function Card(props) {
+    return (
+    <div style={{height: props.height}} className={`w-full bg-white rounded-2xl shadow flex items-center justify-center`} >
+        {props.children}
+    </div>
+    )
+}
+
 export function Section(props){
     return(
         <>
@@ -16,7 +24,7 @@ export function Section(props){
             <button
             className="bg-white hover:bg-gray-300 w-full py-3 px-8 rounded-2xl shadow font-bold mb-6 flex flex-row"
             command="show-modal"
-            commandfor={props.modalFor}
+            commandFor={props.modalFor}
             >
                 {props.text}
                 <Plus className="ml-auto"/>
@@ -33,7 +41,7 @@ export function Section(props){
                     <button
                         className=" text-green-500 hover:text-white hover:bg-green-500 p-2 rounded-xl"
                         command="show-modal"
-                        commandfor={props.editModalFor ?? props.modalFor}
+                        commandFor={props.editModalFor ?? props.modalFor}
                     >
                         <Pencil size={24}/>
                     </button>
@@ -41,7 +49,7 @@ export function Section(props){
                     <button
                         className=" text-red-500 hover:text-white hover:bg-red-500 p-2 rounded-xl mx-1"
                         command="show-modal"
-                        commandfor={props.deleteModalFor ?? props.modalFor}
+                        commandFor={props.deleteModalFor ?? props.modalFor}
                     >
                         <Trash size={24}/>
                     </button>
@@ -63,7 +71,7 @@ export function ImageCard(props){
                     <button
                         className="absolute flex inset-0 bg-green-300/30 items-center justify-center opacity-0 hover:opacity-100"
                         command="show-modal"
-                        commandfor={props.modalFor}
+                        commandFor={props.modalFor}
                     >
                         <Pencil size={50}/>
                     </button>
@@ -79,7 +87,7 @@ export function ImageCard(props){
                     className="bg-white hover:bg-gray-300 cursor-pointer rounded-2xl shadow w-full h-60 flex items-center justify-center"
                     onClick={props.onClick}
                     command="show-modal"
-                    commandfor={props.modalFor}
+                    commandFor={props.modalFor}
                 >
                     <Plus className="w-30 h-30 text-gray-500"/>
                 </button>
@@ -88,7 +96,7 @@ export function ImageCard(props){
                     <button
                         className="absolute flex inset-0 bg-green-300/30 items-center justify-center opacity-0 hover:opacity-100"
                         command="show-modal"
-                        commandfor={props.modalFor}
+                        commandFor={props.modalFor}
                     >
                         <Pencil size={50}/>
                     </button>
@@ -97,8 +105,19 @@ export function ImageCard(props){
                     </div>
                 </div>
             ) : ( // kondisi default
-                <div className="w-full h-40 rounded-t-2xl bg-gray-100 flex items-center justify-center text-gray-500">
-                    <Image size={64}/>
+                <div className="relative w-full h-40 rounded-t-2xl overflow-hidden">
+                    {props.modalFor && (
+                        <button
+                            className="absolute inset-0 z-10 flex items-center justify-center opacity-0 hover:opacity-100"
+                            command="show-modal"
+                            commandFor={props.modalFor}
+                        >
+                            <Pencil size={50}/>
+                        </button>
+                    )}
+                    <div className="w-full h-40 rounded-t-2xl bg-gray-100 flex items-center justify-center text-gray-500">
+                        <Image size={64}/>
+                    </div>
                 </div>
             )}
             <div className="w-full">
@@ -106,14 +125,6 @@ export function ImageCard(props){
                 <p className="text-sm mx-2">{props.subname}</p>
             </div>
         </div>
-    )
-}
-
-export function Card(props) {
-    return (
-    <div className={`w-full h-30 bg-white rounded-2xl shadow flex items-center justify-center`} >
-        {props.children}
-    </div>
     )
 }
 
@@ -128,7 +139,7 @@ export function Modal(props){
                     <p className="text-2xl">{props.title}</p>
                     <button
                     className="ml-auto cursor-pointer"
-                    commandfor={props.modalFor}
+                    commandFor={props.modalFor}
                     command="close"
                     >
                         <X />

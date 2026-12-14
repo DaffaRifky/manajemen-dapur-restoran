@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getStaff } from "../data/staff";
 
-export default function Table({ role, onEdit, onDelete }) {
+export function StaffTable({ role, onEdit, onDelete }) {
     const { data, isPending, error } = useQuery({
         queryKey: ["staff"],
         queryFn: getStaff,
@@ -19,16 +19,16 @@ export default function Table({ role, onEdit, onDelete }) {
             </p>
         )}
 
-        <table className="w-full ">
-            <thead className="text-left bg-indigo-500 text-white">
+        <table >
+            <thead className="text-left">
                 <tr>
-                    <th>Name</th>
+                    <th>Nama</th>
                     <th>Email</th>
                     <th className="text-center">Action</th>
                 </tr>
             </thead>
 
-            <tbody className="bg-slate-50">
+            <tbody>
 
             {isPending ? (
                 <tr>
@@ -71,6 +71,52 @@ export default function Table({ role, onEdit, onDelete }) {
                     </td>
                 </tr>
             )}
+
+            </tbody>
+        </table>
+        </div>
+    );
+}
+
+export function IngredientTable() {
+    return (
+        <div className="w-full overflow-hidden rounded-lg shadow-md">
+
+        <table>
+            <thead className="text-left">
+                <tr>
+                    <th>Nama</th>
+                    <th>Unit</th>
+                    <th>Total</th>
+                    <th className="text-center">Action</th>
+                </tr>
+            </thead>
+
+            <tbody className="bg-slate-50">
+
+                    <tr
+                        className="even:bg-slate-200 hover:bg-gray-300"
+                    >
+                        <td>Egg</td>
+                        <td>pcs</td>
+                        <td>10</td>
+                        <td>
+                            <div className="flex items-start justify-center gap-2">
+                                <button
+                                    type="button"
+                                    className="bg-green-500 px-2 pb-0.5 rounded-lg text-white hover:bg-green-400 hover:text-green-900"
+                                >
+                                    Edit
+                                </button>
+                                <button
+                                    type="button"
+                                    className="bg-red-500 px-2 pb-0.5 rounded-lg text-white hover:bg-red-400 hover:text-red-900"
+                                >
+                                    Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
 
             </tbody>
         </table>

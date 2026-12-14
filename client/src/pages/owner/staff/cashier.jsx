@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Modal } from "../../../components/cards"
-import Table from "../../../components/table"
+import StaffTable from "../../../components/table"
 import { AddStaffForm, DeleteStaffForm, EditStaffForm } from "../../../form/staffForm"
 import { InputField } from "../../../components/inputComponents"
 
@@ -21,7 +21,7 @@ export default function Cashier(){
                 <button
                     className="bg-blue-500 text-white text-sm mt-1 px-4 py-2 rounded-lg w-50" id="add-Staff"
                     command="show-modal"
-                    commandfor="add-staff"
+                    commandFor="add-staff"
                     onClick={() => {
 
                     }}
@@ -34,7 +34,7 @@ export default function Cashier(){
                 <AddStaffForm role="Cashier" />
             </Modal>
 
-            <Table
+            <StaffTable
                 role="Cashier"
                 onEdit={(staff) => {
                     setSelectedStaff(staff)

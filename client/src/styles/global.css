@@ -1,12 +1,30 @@
 @import 'tailwindcss';
+@theme {
+    --breakpoint-xs: 30rem;
+}
 
 :root {
     background-color: #F4EBBE;
 }
 
+
 html:has(dialog[open]) {
     overflow: hidden;
 }
+
+table{
+    width: 100%;
+}
+
+thead{
+    background-color: #e6a23c;
+    color: white;
+}
+
+tbody{
+    background-color: #f8fafc;
+}
+
 
 th, td{
     padding: 0.5rem 2rem 0.5rem 2rem;
