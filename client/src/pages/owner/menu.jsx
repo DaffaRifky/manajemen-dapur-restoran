@@ -3,6 +3,7 @@ import { ImageCard, Section, Modal } from "../../components/cards"
 import { useQuery } from "@tanstack/react-query";
 import supabase from "../../lib/supabase";
 import { getMenuCategory, getMenuItem } from "../../data/menu";
+import { formatCurrency } from "../../data/menu";
 import {
     AddMenuCategory,
     AddMenuItem,
@@ -87,7 +88,7 @@ export default function Menu(){
                         />
                     </Modal>
 
-                    <div className="grid gap-6 grid-cols-2 xs:grid-cols-3 xl:grid-cols-5 mb-8">
+                    <div className="grid gap-6 grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 mb-8">
                         {menuItem.filter((item) => item.categoryId === category.id).map((item) => {
                             const editModalId = `edit-menu-item-${item.id}`
                             const deleteModalId = `delete-menu-item-${item.id}`
@@ -99,7 +100,7 @@ export default function Menu(){
                                 <Fragment key={item.id}>
                                     <ImageCard
                                         name={item.name}
-                                        subname={`Rp.${item.price}`}
+                                        subname={formatCurrency(item.price)}
                                         image={imageUrl}
                                         modalFor={editModalId}
                                     />

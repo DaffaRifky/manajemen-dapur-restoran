@@ -14,7 +14,7 @@ function isUniqueConstraintError(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
 }
 
-mejaRouter.get("/meja", requireAuth, requireRole("Owner"), async (req: Request, res: Response) => {
+mejaRouter.get("/meja", requireAuth, requireRole("Owner", "Waiter"), async (req: Request, res: Response) => {
   const auth = req.auth;
   if (!auth) return res.status(401).json({ message: "Unauthorized" });
 

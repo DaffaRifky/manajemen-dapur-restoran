@@ -149,6 +149,7 @@ authRouter.post("/login", async (req: Request, res: Response) => {
   return res.json({
     access_token: data.session.access_token,
     refresh_token: data.session.refresh_token,
+    role: user.role,
   });
 });
 

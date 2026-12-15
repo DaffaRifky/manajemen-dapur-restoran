@@ -33,8 +33,15 @@ export default function LoginForm(){
             if (error) throw new Error("Could not create a login session.");
             return body;
         },
-        onSuccess: () => {
-            navigate("/dashboard")
+        onSuccess: ({ role }) => {
+            const redirectByRole: Record<string, string | undefined> = {
+                Owner: "/dashboard",
+                Waiter: "/ringkasan-waiter",
+                Chef: "/ringkasan-chef",
+                Cashier: "/ringkasan-cashier",
+            };
+            navigate(redirectByRole[role] ?? "/unauthorized", { replace: true })
+
             console.log("Login successful")
         },
     });

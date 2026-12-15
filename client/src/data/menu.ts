@@ -75,7 +75,10 @@ export async function getMenuItem(): Promise<MenuItem[]> {
 
 }
 
-
-// * how to display image (example):
-/*
-*/
+export function formatCurrency(value: number | string): string {
+    return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0,
+    }).format(Number(value));
+}

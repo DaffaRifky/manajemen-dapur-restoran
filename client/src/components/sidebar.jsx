@@ -1,5 +1,7 @@
 import { NavLink, useLocation } from "react-router";
 import { appRoutes, subAppRoutes } from "../routes/routes";
+import { getSupabaseSession } from "../lib/supabaseSession";
+import { useQuery } from "@tanstack/react-query";
 import {
     IdCard,
     ChevronDown,
@@ -28,6 +30,32 @@ export default function Sidebar(props){
     const visibleSubAppRoutes = subAppRoutes.filter(({ role }) => role === props.role);
     const isStaffRoute = visibleSubAppRoutes.some(({ path }) => location.pathname === path);
     const staffOpen = ddActive || isStaffRoute;
+
+    // display informasi user beserta hari
+    const { data, /* isPending,  error */ } = useQuery({
+        queryKey: ["authed-user"],
+        queryFn: async () => {
+            const session = await getSupabaseSession()
+
+            if (!session) throw new Error("No active session")
+
+            const response = await fetch("/api/auth/user", {
+            headers: {
+                Authorization: `Bearer ${session.access_token}`,
+            },
+            });
+
+            if (!response.ok) {
+            throw new Error(`Could not load user (${response.status})`);
+            }
+
+            return response.json();
+        },
+    });
+
+    const date = new Date();
+    const showTime = date.getHours() + ':' + date.getMinutes();
+    const showDate = date.getDay() + '/' + date.getMonth() + "/" + date.getFullYear();
 
     return(
         <nav
@@ -96,8 +124,26 @@ export default function Sidebar(props){
                 </>
             }
 
-            <hr className={`${line} mt-auto`}/> {/* pembatas */}
+            <div className="flex flex-col w-full gap-2 items-center mt-auto">
+
+                <div className="flex flex-col px-4 py-2 border border-black/50 text-black rounded-xl bg-gray-50">
+                    <p className="font-bold text-xl">
+                        {data?.user.username}
+                    </p>
+                    <p className="text-sm text-black/70">
+                        {data?.user.role} of restaurant {data?.restaurant.name}
+                    </p>
+
+                    <hr className="my-2"/>
+
+                    <p>
+                        {showDate}, {showTime}
+                    </p>
+                </div>
+            <hr className={`${line}`}/> {/* pembatas */}
             {/* bottom */}
+
+            </div>
 
             <button className="flex flex-row gap-2 hover:bg-red-500/30 text-red-500 text-left py-1.5 px-2 my-2 rounded-xl w-full" onClick={props.handleLogout}>
                 <LogOut />

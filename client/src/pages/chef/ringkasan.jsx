@@ -1,4 +1,4 @@
-export default function Ringkasan(){
+export function Ringkasan(){
     return(
         "this is the ringkasan page for chef"
     )

@@ -53,7 +53,7 @@ export default function Layout(){
                 location.pathname.slice(1).charAt(0).toUpperCase() + location.pathname.slice(2)}
             </p>
         </Navbar>
-        <main className="lg:ml-64 duration-300 p-8 pt-23.5">
+        <main className="lg:ml-64 duration-300 py-8 px-4 md:px-8 pt-23.5">
             <Outlet context={role} />
         </main>
     </div>

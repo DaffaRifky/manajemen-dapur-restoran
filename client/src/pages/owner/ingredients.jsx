@@ -1,6 +1,6 @@
 import { InputField } from "../../components/inputComponents"
 import { Modal } from "../../components/cards"
-import IngredientTable from "../../components/table"
+import { IngredientTable } from "../../components/table"
 import AddIngredientForm from "../../form/ingredientForm"
 
 export default function ingredients(){
@@ -13,7 +13,7 @@ export default function ingredients(){
                 <button
                     className="bg-blue-500 text-white text-sm mt-1 px-4 py-2 rounded-lg w-50"
                     command="show-modal"
-                    commandFor="add-ingredient"
+                    commandfor="add-ingredient"
                 >
                     Tambah Bahan
                 </button>
