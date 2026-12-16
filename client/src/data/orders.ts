@@ -73,3 +73,11 @@ export async function createOrder(data: CreateOrderInput): Promise<{ id: number;
 export async function serveOrder(id: number): Promise<void> {
     await orderRequest(`/api/orders/${id}/serve`, "PATCH");
 }
+
+export async function processOrder(id: number): Promise<void> {
+    await orderRequest(`/api/orders/${id}/process`, "PATCH");
+}
+
+export async function markOrderReady(id: number): Promise<void> {
+    await orderRequest(`/api/orders/${id}/ready`, "PATCH");
+}

@@ -18,7 +18,7 @@ const createOrderSchema = z.object({
   ),
 });
 
-ordersRouter.get("/", requireAuth, requireRole("Waiter"), async (req: Request, res: Response) => {
+ordersRouter.get("/", requireAuth, requireRole("Waiter", "Chef"), async (req: Request, res: Response) => {
   const auth = req.auth;
   if (!auth) return res.status(401).json({ message: "Unauthorized" });
 
@@ -45,6 +45,60 @@ ordersRouter.get("/", requireAuth, requireRole("Waiter"), async (req: Request, r
   return res.json({ orders });
 });
 
+ordersRouter.patch("/:id/process", requireAuth, requireRole("Chef"), async (req: Request, res: Response) => {
+  const auth = req.auth;
+  if (!auth) return res.status(401).json({ message: "Unauthorized" });
+
+  const parsedId = z.coerce.number().int().positive().safeParse(req.params.id);
+  if (!parsedId.success) return res.status(400).json({ message: "ID pesanan tidak valid." });
+
+  const updated = await prisma.order.updateMany({
+    where: {
+      id: parsedId.data,
+      restaurantId: auth.restaurantId,
+      status: "OPEN",
+    },
+    data: { status: "PROCESSED" },
+  });
+  if (updated.count === 0) {
+    const order = await prisma.order.findFirst({
+      where: { id: parsedId.data, restaurantId: auth.restaurantId },
+      select: { id: true },
+    });
+    if (!order) return res.status(404).json({ message: "Pesanan tidak ditemukan." });
+    return res.status(409).json({ message: "Pesanan sudah tidak berstatus OPEN. Muat ulang lalu coba lagi." });
+  }
+
+  return res.json({ id: parsedId.data, status: "PROCESSED" });
+});
+
+ordersRouter.patch("/:id/ready", requireAuth, requireRole("Chef"), async (req: Request, res: Response) => {
+  const auth = req.auth;
+  if (!auth) return res.status(401).json({ message: "Unauthorized" });
+
+  const parsedId = z.coerce.number().int().positive().safeParse(req.params.id);
+  if (!parsedId.success) return res.status(400).json({ message: "ID pesanan tidak valid." });
+
+  const updated = await prisma.order.updateMany({
+    where: {
+      id: parsedId.data,
+      restaurantId: auth.restaurantId,
+      status: "PROCESSED",
+    },
+    data: { status: "READY" },
+  });
+  if (updated.count === 0) {
+    const order = await prisma.order.findFirst({
+      where: { id: parsedId.data, restaurantId: auth.restaurantId },
+      select: { id: true },
+    });
+    if (!order) return res.status(404).json({ message: "Pesanan tidak ditemukan." });
+    return res.status(409).json({ message: "Pesanan sudah tidak berstatus PROCESSED. Muat ulang lalu coba lagi." });
+  }
+
+  return res.json({ id: parsedId.data, status: "READY" });
+});
+
 ordersRouter.post("/", requireAuth, requireRole("Waiter"), async (req: Request, res: Response) => {
   const auth = req.auth;
   if (!auth) return res.status(401).json({ message: "Unauthorized" });
@@ -61,6 +115,16 @@ ordersRouter.post("/", requireAuth, requireRole("Waiter"), async (req: Request, 
       select: { id: true, name: true },
     });
     if (!table) return { tableMissing: true as const };
+
+    const activeOrder = await tx.order.findFirst({
+      where: {
+        restaurantId: auth.restaurantId,
+        tableId: table.id,
+        status: { not: "PAID" },
+      },
+      select: { id: true },
+    });
+    if (activeOrder) return { tableOccupied: true as const };
 
     const menuItems = await tx.menuItem.findMany({
       where: {
@@ -125,6 +189,9 @@ ordersRouter.post("/", requireAuth, requireRole("Waiter"), async (req: Request, 
 
   if ("tableMissing" in order) {
     return res.status(404).json({ message: "Meja tidak ditemukan." });
+  }
+  if ("tableOccupied" in order) {
+    return res.status(409).json({ message: "Meja ini masih memiliki pesanan yang belum dibayar." });
   }
   if ("itemUnavailable" in order) {
     return res.status(409).json({ message: "Ada menu yang sudah tidak tersedia. Muat ulang menu lalu coba lagi." });

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router";
 import { ChevronDown, ChevronUp, Minus } from "lucide-react";
 import { ImageCard, Section } from "../../components/cards";
 import { getMenuCategory, getMenuItem } from "../../data/menu";
-import { createOrder } from "../../data/orders";
+import { createOrder, getOrders } from "../../data/orders";
 import { formatCurrency } from "../../data/menu";
 import { getMeja } from "../../data/meja";
 import supabase from "../../lib/supabase";
@@ -33,10 +33,19 @@ export default function Pesanan() {
         queryKey: ["meja"],
         queryFn: getMeja,
     });
+    const ordersQuery = useQuery({
+        queryKey: ["orders"],
+        queryFn: getOrders,
+        refetchInterval: 10000,
+    });
 
     const categories = categoriesQuery.data ?? [];
     const menuItems = itemsQuery.data ?? [];
     const mejaList = tablesQuery.data ?? [];
+    const orders = ordersQuery.data ?? [];
+    const isTableOccupied = (tableId) => orders.some(
+        (order) => order.tableId === tableId && order.status !== "PAID",
+    );
     const cartItems = menuItems.filter((item) => quantities[item.id] > 0);
     const total = cartItems.reduce(
         (sum, item) => sum + Number(item.price) * quantities[item.id],
@@ -62,6 +71,9 @@ export default function Pesanan() {
             await queryClient.invalidateQueries({ queryKey: ["orders"] });
             navigate("/ringkasan-waiter");
         },
+        onError: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["orders"] });
+        },
     });
 
     function changeQuantity(itemId, amount) {
@@ -77,8 +89,8 @@ export default function Pesanan() {
         });
     }
 
-    const queryError = categoriesQuery.error || itemsQuery.error || tablesQuery.error;
-    const isLoading = categoriesQuery.isLoading || itemsQuery.isLoading || tablesQuery.isLoading;
+    const queryError = categoriesQuery.error || itemsQuery.error || tablesQuery.error || ordersQuery.error;
+    const isLoading = categoriesQuery.isLoading || itemsQuery.isLoading || tablesQuery.isLoading || ordersQuery.isLoading;
 
     const [isActive, setIsActive] = useState(false)
 
@@ -95,13 +107,13 @@ export default function Pesanan() {
                 {isLoading ? (
                 <div className="animate-pulse">
                     <Section isLoading/>
-                    <div className="grid sm:grid-cols-2 gap-5 lg:grid-cols-3 mb-8">
+                    <div className="grid grid-cols-2 gap-5 md:grid-cols-3 2xl:grid-cols-4 mb-8">
                         <ImageCard />
                         <ImageCard />
                         <ImageCard />
                     </div>
                     <Section isLoading />
-                    <div className="grid sm:grid-cols-2 gap-5 lg:grid-cols-3 mb-8">
+                    <div className="grid grid-cols-2 gap-5 md:grid-cols-3 2xl:grid-cols-4 mb-8">
                         <ImageCard />
                         <ImageCard />
                     </div>
@@ -121,7 +133,7 @@ export default function Pesanan() {
                                     {categoryItems.length === 0 ? (
                                         <p className="text-sm text-gray-500">Belum ada menu di kategori ini.</p>
                                     ) : (
-                                        <div className="grid grid-cols-2 gap-5 md:grid-cols-3">
+                                        <div className="grid grid-cols-2 gap-5 md:grid-cols-3 2xl:grid-cols-4">
                                             {categoryItems.map((item) => {
                                                 const imageUrl = item.imagePath
                                                     ? supabase.storage.from("menu item images").getPublicUrl(item.imagePath).data.publicUrl
@@ -154,7 +166,7 @@ export default function Pesanan() {
                     event.preventDefault();
                     createOrderMutation.mutate();
                 }}
-                className={`fixed inset-x-0 bottom-0 z-40 max-h-[calc(100dvh-7rem)] w-full space-y-4 overflow-x-hidden rounded-t-2xl bg-white p-6 shadow-2xl transition-transform duration-300 ease-in-out xl:static xl:max-h-none xl:translate-y-0 xl:overflow-visible xl:rounded-2xl xl:shadow ${isActive ? "translate-y-0 overflow-y-auto lg:left-64 lg:w-auto" : "translate-y-[calc(100%-5.5rem)] overflow-y-hidden lg:left-64 lg:w-auto"}`}
+                className={`fixed inset-x-0 bottom-0 z-40 lg:z-0 max-h-[calc(100dvh-7rem)] w-full space-y-4 overflow-x-hidden rounded-t-2xl bg-white p-6 shadow-2xl transition-transform duration-300 ease-in-out xl:static xl:max-h-none xl:translate-y-0 xl:overflow-visible xl:rounded-2xl xl:shadow ${isActive ? "translate-y-0 overflow-y-auto lg:left-64 lg:w-auto" : "translate-y-[calc(100%-5.5rem)] overflow-y-hidden lg:left-64 lg:w-auto"}`}
             >
                 <h2 className="hidden text-2xl font-semibold xl:flex">Buat Pesanan</h2>
                 <button
@@ -184,10 +196,24 @@ export default function Pesanan() {
                         className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 focus:border-[#9e6d3b] focus:outline-none focus:ring-2 focus:ring-[#9e6d3b]/30"
                     >
                         <option value="">Pilih meja</option>
-                        {mejaList.map((table) => (
-                            <option key={table.id} value={table.id}>{table.name}</option>
-                        ))}
+                        {mejaList.map((table) => {
+                            const occupied = isTableOccupied(table.id);
+                            return (
+                                <option
+                                    key={table.id}
+                                    value={table.id}
+                                    disabled={occupied || !ordersQuery.data}
+                                >
+                                    {table.name}{occupied ? " (Sedang digunakan)" : ""}
+                                </option>
+                            );
+                        })}
                     </select>
+                    {ordersQuery.isError && (
+                        <p role="alert" className="mt-1 text-xs text-red-700">
+                            Status meja tidak dapat dimuat. Coba muat ulang sebelum membuat pesanan.
+                        </p>
+                    )}
                     {!tablesQuery.isLoading && mejaList.length === 0 && (
                         <p className="mt-1 text-xs text-red-700">Belum ada meja yang tersedia.</p>
                     )}
@@ -264,7 +290,7 @@ export default function Pesanan() {
                 </div>
                 <button
                     type="submit"
-                    disabled={!selectedTableId || cartItems.length === 0 || createOrderMutation.isPending || mejaList.length === 0}
+                    disabled={!selectedTableId || isTableOccupied(Number(selectedTableId)) || !ordersQuery.data || cartItems.length === 0 || createOrderMutation.isPending || mejaList.length === 0}
                     className="w-full rounded-xl bg-blue-500 px-4 py-3 text-white hover:bg-blue-400 disabled:cursor-not-allowed disabled:bg-gray-400"
                 >
                     {createOrderMutation.isPending ? "Membuat pesanan..." : "Buat Pesanan"}

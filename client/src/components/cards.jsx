@@ -142,12 +142,17 @@ export function Modal(props){
         <>
             <dialog
             id={props.modalFor}
-            className="fixed left-1/2 top-1/2 m-0 w-[calc(100%-2rem)] max-w-sm lg:max-w-md -translate-x-1/2 -translate-y-1/2 bg-white p-8 shadow-lg rounded-2xl"
+            className={props.className ?? "fixed left-1/2 top-1/2 m-0 w-[calc(100%-2rem)] max-w-sm lg:max-w-md -translate-x-1/2 -translate-y-1/2 bg-white p-8 shadow-lg rounded-2xl"}
+            onClose={props.onClose}
             >
                 <div id="header" className="flex flex-row">
-                    <p className="text-2xl">{props.title}</p>
+                    <div>
+                        <p className="text-2xl">{props.title}</p>
+                        {props.headerContent}
+                    </div>
                     <button
                     className="ml-auto cursor-pointer"
+                    disabled={props.closeDisabled}
                     commandfor={props.modalFor}
                     command="close"
                     >

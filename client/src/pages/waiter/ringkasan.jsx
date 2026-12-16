@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { X } from "lucide-react";
 import { getOrders, serveOrder } from "../../data/orders";
 import { formatCurrency } from "../../data/menu";
+import { Modal } from "../../components/cards";
 
 function getOrderLabel(order) {
-    return order.customerName?.trim() || order.tableName || order.table?.name || "Pesanan";
+    const tableName = order.tableName || order.table?.name;
+    const customerName = order.customerName?.trim();
+
+    if (customerName && tableName) return `${customerName} - ${tableName}`;
+    return customerName || tableName || "Pesanan";
 }
 
 function OrderRow({ order, onClick }) {
@@ -15,16 +19,15 @@ function OrderRow({ order, onClick }) {
             onClick={onClick}
             className="flex w-full items-center gap-3 rounded-xl bg-gray-200 text-left transition hover:bg-gray-300 focus-visible:outline-2 focus-visible:outline-[#9e6d3b]"
         >
-            <div className="h-[72px] w-[72px] shrink-0 rounded-xl bg-gray-300" />
-            <div className="min-w-0 flex-1 py-2">
-                <p className="truncate text-lg font-medium">{getOrderLabel(order)}</p>
+            <div className="min-w-0 flex-1 py-2 px-4">
+                <p className="truncate text-lg font-medium">Pesanan {getOrderLabel(order)}</p>
                 {order.status !== "READY" && (
                     <p className="truncate text-sm text-gray-600">
                         Catatan: {order.note || "-"}
                     </p>
                 )}
             </div>
-            <span className="mr-3 self-start rounded-lg bg-white/80 px-2 py-1 text-xs">{order.status}</span>
+            <span className="m-3 self-start rounded-lg bg-white/80 px-2 py-1 text-xs">{order.status}</span>
         </button>
     );
 }
@@ -137,20 +140,16 @@ export function Ringkasan() {
                 </div>
             )}
 
-            <dialog
-                id="waiter-order-details"
-                className="fixed left-1/2 top-1/2 m-0 max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-6 shadow-xl"
+            <Modal
+                modalFor="waiter-order-details"
+                title="Detail Pesanan"
+                headerContent={selectedOrder && <p className="text-sm text-gray-600">Pesanan {getOrderLabel(selectedOrder)}</p>}
+                className="fixed left-1/2 top-1/2 m-0 max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+                onClose={() => {
+                    setSelectedOrder(null);
+                    setDialogType(null);
+                }}
             >
-                <div className="flex items-center">
-                    <div>
-                        <h2 className="text-2xl font-semibold">Detail Pesanan</h2>
-                        {selectedOrder && <p className="text-sm text-gray-600">{getOrderLabel(selectedOrder)}</p>}
-                    </div>
-                    <button type="button" className="ml-auto rounded-lg p-2 hover:bg-gray-100" aria-label="Tutup" onClick={closeDialog}>
-                        <X />
-                    </button>
-                </div>
-                <hr className="my-4 border-black/30" />
                 <div className="max-h-[50vh] space-y-3 overflow-y-auto">
                     {selectedOrder?.items.map((item) => (
                         <div key={item.id} className="flex items-center justify-between gap-4 rounded-xl bg-gray-100 p-4">
@@ -169,26 +168,26 @@ export function Ringkasan() {
                 </div>
                 <hr className="my-4 border-black/30" />
                 <div className="flex justify-between font-semibold">
-                    <span>Total</span>
+                    <span>Total:</span>
                     <span>{selectedOrder ? formatCurrency(selectedOrder.total) : formatCurrency(0)}</span>
                 </div>
                 <div className="mt-4 rounded-xl bg-gray-100 p-4">
-                    <p className="font-medium">Catatan</p>
+                    <p className="font-medium">Catatan:</p>
                     <p className="mt-1 whitespace-pre-wrap text-gray-700">{selectedOrder?.note || "-"}</p>
                 </div>
-            </dialog>
+            </Modal>
 
-            <dialog
-                id="waiter-serve-confirmation"
+            <Modal
+                modalFor="waiter-serve-confirmation"
+                title="Konfirmasi Pesanan"
                 className="fixed left-1/2 top-1/2 m-0 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-6 shadow-xl"
+                closeDisabled={serveMutation.isPending}
+                onClose={() => {
+                    setSelectedOrder(null);
+                    setDialogType(null);
+                    serveMutation.reset();
+                }}
             >
-                <div className="flex items-center">
-                    <h2 className="text-2xl font-semibold">Konfirmasi Pesanan</h2>
-                    <button type="button" className="ml-auto rounded-lg p-2 hover:bg-gray-100" aria-label="Tutup" onClick={closeDialog} disabled={serveMutation.isPending}>
-                        <X />
-                    </button>
-                </div>
-                <hr className="my-4 border-black/30" />
                 <p>
                     Tandai pesanan {selectedOrder && <strong>{getOrderLabel(selectedOrder)}</strong>} sebagai sudah disajikan?
                 </p>
@@ -213,7 +212,7 @@ export function Ringkasan() {
                         {serveMutation.isPending ? "Menyimpan..." : "Ya, sudah disajikan"}
                     </button>
                 </div>
-            </dialog>
+            </Modal>
         </div>
     );
 }

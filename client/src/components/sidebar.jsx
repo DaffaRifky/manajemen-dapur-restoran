@@ -126,6 +126,7 @@ export default function Sidebar(props){
 
             <div className="flex flex-col w-full gap-2 items-center mt-auto">
 
+                {/* mendisplay informasi user */}
                 <div className="flex flex-col px-4 py-2 border border-black/50 text-black rounded-xl bg-gray-50">
                     <p className="font-bold text-xl">
                         {data?.user.username}
@@ -140,10 +141,10 @@ export default function Sidebar(props){
                         {showDate}, {showTime}
                     </p>
                 </div>
-            <hr className={`${line}`}/> {/* pembatas */}
-            {/* bottom */}
 
+                <hr className={`${line}`}/> {/* pembatas */}
             </div>
+            {/* bottom */}
 
             <button className="flex flex-row gap-2 hover:bg-red-500/30 text-red-500 text-left py-1.5 px-2 my-2 rounded-xl w-full" onClick={props.handleLogout}>
                 <LogOut />
