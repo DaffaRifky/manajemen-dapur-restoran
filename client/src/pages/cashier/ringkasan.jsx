@@ -61,7 +61,7 @@ export default function Ringkasan() {
 
     const summaryCards = [
         { label: "Pesanan Sudah Disajikan", count: servedOrders.length, loading: ordersQuery.isLoading },
-        { label: "Sedang diproses", count: paidOrders.length, loading: ordersQuery.isLoading },
+        { label: "Pesanan Sudah Dibayar", count: paidOrders.length, loading: ordersQuery.isLoading },
         { label: "Total pesanan", count: orders.length },
     ];
 
