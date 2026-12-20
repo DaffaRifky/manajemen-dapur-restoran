@@ -10,7 +10,7 @@ import { MejaIcon } from "./svg";
 
 export function Card(props) {
     return (
-    <div style={{height: props.height}} className={`w-full bg-white rounded-2xl shadow flex items-center justify-center`} >
+    <div style={{height: props.height, width: props.width}} className={`w-full bg-white rounded-2xl shadow flex flex-col p-4`} >
         {props.children}
     </div>
     )

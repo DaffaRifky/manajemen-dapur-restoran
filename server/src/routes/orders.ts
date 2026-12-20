@@ -5,6 +5,11 @@ import { requireAuth, requireRole } from "../middleware/auth";
 
 export const ordersRouter = Router();
 
+const paymentSchema = z.object({
+  paymentMethod: z.enum(["CASH", "QRIS", "DEBIT_CARD", "BANK_TRANSFER"]),
+  amountPaid: z.number().int().positive(),
+});
+
 const createOrderSchema = z.object({
   tableId: z.number().int().positive(),
   customerName: z.string().trim().max(100).optional().default(""),
@@ -18,7 +23,7 @@ const createOrderSchema = z.object({
   ),
 });
 
-ordersRouter.get("/", requireAuth, requireRole("Waiter", "Chef"), async (req: Request, res: Response) => {
+ordersRouter.get("/", requireAuth, requireRole("Waiter", "Chef", "Cashier"), async (req: Request, res: Response) => {
   const auth = req.auth;
   if (!auth) return res.status(401).json({ message: "Unauthorized" });
 
@@ -43,6 +48,59 @@ ordersRouter.get("/", requireAuth, requireRole("Waiter", "Chef"), async (req: Re
   });
 
   return res.json({ orders });
+});
+
+ordersRouter.patch("/:id/pay", requireAuth, requireRole("Cashier"), async (req: Request, res: Response) => {
+  const auth = req.auth;
+  if (!auth) return res.status(401).json({ message: "Unauthorized" });
+
+  const parsedId = z.coerce.number().int().positive().safeParse(req.params.id);
+  if (!parsedId.success) return res.status(400).json({ message: "ID pesanan tidak valid." });
+
+  const parsedBody = paymentSchema.safeParse(req.body);
+  if (!parsedBody.success) {
+    return res.status(400).json({ message: "Pilih metode pembayaran dan masukkan jumlah pembayaran yang valid." });
+  }
+
+  const { paymentMethod, amountPaid } = parsedBody.data;
+  const result = await prisma.$transaction(async (tx) => {
+    const order = await tx.order.findFirst({
+      where: { id: parsedId.data, restaurantId: auth.restaurantId },
+      select: { id: true, status: true, total: true },
+    });
+    if (!order) return { notFound: true as const };
+    if (order.status !== "SERVED") return { notServed: true as const };
+
+    const totalCents = Math.round(Number(order.total.toString()) * 100);
+    const amountPaidCents = amountPaid * 100;
+    if (amountPaidCents < totalCents) return { insufficient: true as const };
+
+    const changeCents = amountPaidCents - totalCents;
+    const updated = await tx.order.updateMany({
+      where: {
+        id: order.id,
+        restaurantId: auth.restaurantId,
+        status: "SERVED",
+      },
+      data: {
+        status: "PAID",
+        paidAt: new Date(),
+        paymentMethod,
+        amountPaid: (amountPaidCents / 100).toFixed(2),
+        changeAmount: (changeCents / 100).toFixed(2),
+      },
+    });
+    if (updated.count === 0) return { changed: true as const };
+
+    return { orderId: order.id, changeAmount: (changeCents / 100).toFixed(2) };
+  });
+
+  if ("notFound" in result) return res.status(404).json({ message: "Pesanan tidak ditemukan." });
+  if ("notServed" in result) return res.status(409).json({ message: "Hanya pesanan berstatus SERVED yang dapat dibayar." });
+  if ("insufficient" in result) return res.status(400).json({ message: "Jumlah pembayaran kurang dari total pesanan." });
+  if ("changed" in result) return res.status(409).json({ message: "Status pesanan berubah. Muat ulang lalu coba lagi." });
+
+  return res.json({ id: result.orderId, status: "PAID", changeAmount: result.changeAmount });
 });
 
 ordersRouter.patch("/:id/process", requireAuth, requireRole("Chef"), async (req: Request, res: Response) => {

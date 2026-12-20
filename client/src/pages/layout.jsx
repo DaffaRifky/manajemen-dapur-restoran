@@ -47,7 +47,9 @@ export default function Layout(){
         />
         <Navbar handleToggleMenu={handleToggleMenu}>
             <p className="text-3xl">
-                {location.pathname.length >= 11 ?
+                {location.pathname.length > 14 ?
+                location.pathname.slice(1).charAt(0).toUpperCase() + location.pathname.slice(2, 10)
+                : location.pathname.length >= 10 ?
                 location.pathname.slice(1).charAt(6).toUpperCase() + location.pathname.slice(8)
                 :
                 location.pathname.slice(1).charAt(0).toUpperCase() + location.pathname.slice(2)}

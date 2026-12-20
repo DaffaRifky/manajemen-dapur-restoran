@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getOrders, markOrderReady, processOrder } from "../../data/orders";
 import { formatCurrency } from "../../data/menu";
-import { Modal } from "../../components/cards";
+import { Card, Modal } from "../../components/cards";
 
 function getOrderLabel(order) {
     const tableName = order.tableName || order.table?.name;
@@ -44,7 +44,7 @@ function OrderRow({ order, onClick, clickable = true }) {
 
 function OrderList({ title, orders, onSelect, clickable = true, emptyMessage }) {
     return (
-        <section className="flex min-h-[360px] flex-col rounded-2xl bg-white p-6 shadow">
+        <Card height={"360px"}>
             <h2 className="text-2xl font-medium">{title}</h2>
             <hr className="my-4 border-black/30" />
             {orders.length === 0 ? (
@@ -61,11 +61,20 @@ function OrderList({ title, orders, onSelect, clickable = true, emptyMessage }) 
                     ))}
                 </div>
             )}
-        </section>
+        </Card>
     );
 }
 
-export function Ringkasan() {
+function CountCard({ label, count, loading }) {
+    return (
+        <Card>
+            <p className="text-base">{label}</p>
+            <p className="mt-1 text-3xl">{loading ? "—" : count}</p>
+        </Card>
+    );
+}
+
+export default function Ringkasan() {
     const [selectedOrder, setSelectedOrder] = useState(null);
     const queryClient = useQueryClient();
 
@@ -89,10 +98,10 @@ export function Ringkasan() {
     const openOrders = orders.filter((order) => order.status === "OPEN");
     const processedOrders = orders.filter((order) => order.status === "PROCESSED");
     const summaryCards = [
-        { label: "Pesanan aktif", count: openOrders.length },
-        { label: "Sedang diproses", count: processedOrders.length },
-        { label: "Siap disajikan", count: orders.filter((order) => order.status === "READY").length },
-        { label: "Total pesanan", count: orders.length },
+        { label: "Pesanan aktif", count: openOrders.length, loading: ordersQuery.isLoading },
+        { label: "Sedang diproses", count: processedOrders.length, loading: ordersQuery.isLoading },
+        { label: "Siap disajikan", count: orders.filter((order) => order.status === "READY").length, loading: ordersQuery.isLoading },
+        { label: "Total pesanan", count: orders.length, loading: ordersQuery.isLoading },
     ];
 
     function openDetails(order) {
@@ -123,12 +132,9 @@ export function Ringkasan() {
                 </p>
             )}
 
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-5 grid-cols-2 xl:grid-cols-4">
                 {summaryCards.map((card) => (
-                    <article key={card.label} className="rounded-2xl bg-white p-4 shadow">
-                        <p className="text-base">{card.label}</p>
-                        <p className="mt-1 text-3xl">{ordersQuery.isLoading ? "—" : card.count}</p>
-                    </article>
+                    <CountCard key={card.label} label={card.label} count={card.count} loading={card.loading}/>
                 ))}
             </div>
 
@@ -241,4 +247,3 @@ export function Ringkasan() {
     );
 }
 
-export default Ringkasan;

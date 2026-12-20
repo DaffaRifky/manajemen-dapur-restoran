@@ -6,7 +6,8 @@ import {
   ChefHat,
   Coins,
   ShoppingBasket,
-  NotebookText
+  NotebookText,
+  History
 } from "lucide-react"
 import { MejaIcon } from "../components/svg";
 
@@ -21,10 +22,11 @@ import Chef from "../pages/owner/staff/chef";
 import Cashier from "../pages/owner/staff/cashier";
 import Meja from "../pages/owner/meja";
 import Ingredients from "../pages/owner/ingredients";
-import {Ringkasan as RingkasanWaiter} from "../pages/waiter/ringkasan";
+import RingkasanWaiter from "../pages/waiter/ringkasan";
 import Pesanan from "../pages/waiter/pesanan";
-import {Ringkasan as RingkasanChef} from "../pages/chef/ringkasan";
-import {Ringkasan as RingkasanCashier} from "../pages/cashier/ringkasan";
+import RingkasanChef from "../pages/chef/ringkasan";
+import RingkasanCashier from "../pages/cashier/ringkasan";
+import Riwayat from "../pages/cashier/riwayat";
 
 // rute yang bisa diakses semua orang
 export const publicRoutes = [
@@ -43,6 +45,7 @@ export const appRoutes = [
   { path: "/pesanan", element: <Pesanan />, label: "Pesanan", icon: <NotebookText />, role: "Waiter" },
   { path: "/ringkasan-chef", element: <RingkasanChef />, label: "Ringkasan", icon: <LayoutDashboard />, role: "Chef" },
   { path: "/ringkasan-cashier", element: <RingkasanCashier />, label: "Ringkasan", icon: <LayoutDashboard />, role: "Cashier" },
+  { path: "/riwayat", element: <Riwayat />, label: "Riwayat", icon: <History />, role: "Cashier" },
 ];
 
 export const subAppRoutes = [
