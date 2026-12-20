@@ -9,6 +9,8 @@ export type OrderStatus =
     | "CANCELLED"
     | "REFUNDED";
 
+export type PaymentMethod = "CASH" | "QRIS" | "DEBIT_CARD" | "BANK_TRANSFER";
+
 export type OrderItem = {
     id: number;
     menuItemId: number | null;
@@ -29,6 +31,10 @@ export type Order = {
     tableName: string | null;
     customerName: string | null;
     note: string | null;
+    paidAt: string | null;
+    paymentMethod: PaymentMethod | null;
+    amountPaid: number | string | null;
+    changeAmount: number | string | null;
     table: { name: string } | null;
     items: OrderItem[];
 };
@@ -80,4 +86,15 @@ export async function processOrder(id: number): Promise<void> {
 
 export async function markOrderReady(id: number): Promise<void> {
     await orderRequest(`/api/orders/${id}/ready`, "PATCH");
+}
+
+export async function payOrder(data: {
+    id: number;
+    paymentMethod: PaymentMethod;
+    amountPaid: number;
+}): Promise<void> {
+    await orderRequest(`/api/orders/${data.id}/pay`, "PATCH", {
+        paymentMethod: data.paymentMethod,
+        amountPaid: data.amountPaid,
+    });
 }
